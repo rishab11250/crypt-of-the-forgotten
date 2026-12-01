@@ -31,7 +31,7 @@ starting_items = ["WPN_RUSTED_BLADE", "ARM_LEATHER_MAIL"]
 | :--- | :--- | :--- | :--- |
 | **`ARM_LEATHER_MAIL`** | Boiled Leather Mail | **Starting Gear** (`R01`) | **Defense**: `0` flat reduction (baseline `PLR_HERO` durability), full `96 px/s` speed.<br>*Light traveler's brigandine suited for quiet crypt scouting.* |
 | **`SHD_IRON_BUCKLER`** | Iron Crypt-Buckler | **`R13`** (Secret Shadow Vault, behind `DOR_SECRET_WALL`) | **Block**: Hold Guard to block **100% of frontal melee & arrow damage** (reduces `BOSS_FORGOTTEN_KING` slam damage by 50%) at **`15 STA`** per blocked hit.<br>**Parry**: Raising guard within `0.18s` of an `ENM_BONE_ARCHER` arrow or `TRP_DART_WALL` dart reflects it back! |
-| **`ARM_WARDEN_PLATE`** | Sanctified Warden Plate | **`R17`** (Ash Gallery, Floor 3) | **Defense**: **-1 Damage taken** from every hit (minimum `1` damage taken).<br>**Bonus**: Cuts `TRP_POISON_VENT` poison duration in half and prevents knockback from `ENM_SKELETON` / `ENM_SLIME_OOZE` grazes, with zero movement penalty. |
+| **`ARM_WARDEN_PLATE`** | Sanctified Warden Plate | **`R17`** (Ash Gallery, Floor 3) | **Defense**: **-1 Damage taken** from every hit (minimum `1` damage taken).<br>**Bonus**: Reduces Toxin / Crypt Poison (`ENM_SLIME_OOZE`, `TRP_POISON_VENT`) to **`1` tick (`1 HP` total)** and prevents knockback from `ENM_SKELETON` / `ENM_SLIME_OOZE` grazes, with zero movement penalty. |
 
 ---
 

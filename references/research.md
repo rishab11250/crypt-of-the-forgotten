@@ -21,7 +21,7 @@ Before finalizing the mechanics of *Crypt of the Forgotten*, we studied five lan
 
 ### 2.1 Why "16-Bit Oblique" Top-Down Works Best
 Classic SNES and Genesis top-down action-RPGs show both the **top cap** and the **front face** of dungeon walls (an "oblique 3/4" view). This lets players immediately tell solid stone walls apart from walkable floors, pits, and doorways without needing 3D camera rotation.
-- **Our Rule**: All doorways (`DOR_*`) span **2 tiles (`32 px`)** so the player's `16 x 16 px` collision footprint never snags on corners during frantic combat.
+- **Our Rule**: All doorways (`DOR_*`) span **2 tiles (`32 px`)** so the player's `12 x 12 px` foot collider (centered inside the `16 x 16 px` floor footprint) squeezes cleanly through doors without snagging on corners during frantic combat.
 
 ### 2.2 Pacing Combat vs. Puzzles ("Tension and Release")
 Studying *Alundra* and *A Link to the Past* reveals that two puzzle rooms back-to-back feel exhausting, while five combat rooms in a row feel repetitive.

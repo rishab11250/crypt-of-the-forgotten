@@ -9,9 +9,9 @@ The crypt houses **6 distinct enemy types (`ENM_*`)** plus **1 multi-phase final
 
 | Canonical ID | Role | Sprite Cell | Max HP | Contact / Attack Damage | Primary Rooms | Hits to Kill *(Rusted 2 dmg / Runed 4 dmg)* |
 | :--- | :--- | :--- | :---: | :---: | :--- | :--- |
-| **`ENM_SKELETON`** | Melee Patrol / Guard | `24 x 24 px` | **6 HP** *(8 HP Elite in `R19`)* | **2 HP** *(1 Heart)* | `R02`, `R05`, `R06`, `R19` (Elite), `R20` (Phase 2 summon) | 3 hits / 2 hits *(R19 Elite: 2–3 hits)* |
+| **`ENM_SKELETON`** | Melee Patrol / Guard | `24 x 24 px` | **6 HP** *(8 HP Elite in `R19`)* | **2 HP** *(1 Heart)* | `R02`, `R05`, `R06`, `R19` (Elite), `R20` (Phase 2 summon) | 3 hits / 2 hits *(R19 Elite: 2 hits Runed / 4 hits Rusted)* |
 | **`ENM_BONE_ARCHER`** | Ranged Skirmisher | `24 x 24 px` | **4 HP** | **2 HP** *(Arrow, 1 Heart)* | `R05`, `R09` | 2 hits / 1 hit |
-| **`ENM_SLIME_OOZE`** | Acid Lunge / Hazard | `16 x 16 px` | **6 HP** | **2 HP** + Toxin (`1 HP/2.5s` x2) | `R08`, `R09` | 3 hits / 2 hits *(1 Flare `4 dmg` + 1 slash)* |
+| **`ENM_SLIME_OOZE`** | Acid Lunge / Hazard | `16 x 16 px` | **6 HP** | **2 HP** + Toxin (`1 HP/2.5s` x3) | `R08`, `R09` | 3 hits / 2 hits *(1 Flare `4 dmg` + 1 slash)* |
 | **`ENM_GARGOYLE`** | Ambush Bruiser | `24 x 24 px` | **10 HP** | **3 HP** *(1.5 Hearts)* | `R11`, `R17` | 5 hits (`R11`) / 3 hits (`R17`) |
 | **`ENM_WARDEN_KNIGHT`** | Floor 2 Mini-Boss | `32 x 32 px` | **24 HP** | **3 HP** (Sweep) / **4 HP** (Slam) | `R12` | 6 hits (Runed) / 12 hits (Rusted) |
 | **`ENM_WRAITH`** | Phasing Caster | `24 x 24 px` | **10 HP** | **3 HP** (`VFX_DARK_BOLT`) | `R15`, `R17` | 3 hits / 2 Lantern Flares + 1 hit |
@@ -41,7 +41,7 @@ The crypt houses **6 distinct enemy types (`ENM_*`)** plus **1 multi-phase final
 
 ### `ENM_SLIME_OOZE` — Cistern Acid-Blob
 - **Identity**: Corrosive alchemical sludge bred in Floor 2's stagnant floodwaters.
-- **Stats**: `6 HP`, Speed `32 px/s` ooze / `110 px/s` lunge, Damage `2 HP` + **Toxin** (`1 HP` after `2.5s`, twice; cured by `CON_ANTIDOTE_HERB`).
+- **Stats**: `6 HP`, Speed `32 px/s` ooze / `110 px/s` lunge, Damage `2 HP` + **Toxin** (`1 HP` every `2.5s` for `3` ticks = `3 HP` total, non-lethal stopping at `1 HP`; reduced to `1` tick by `ARM_WARDEN_PLATE`, cured by `CON_ANTIDOTE_HERB`).
 - **Elemental Weakness**: Takes **2x Fire Damage** (`4` dmg from `WPN_CRYPT_LANTERN` Flare; `10` dmg from `REL_EMBER_RING` though acquired later).
 - **Behavior**: Slides across shallow water and stone toward `PLR_HERO`.
 - **Telegraph**: Squashes flat and bubbles bright emerald-green for **`0.50s`** before hopping `36 px` forward.
@@ -85,7 +85,7 @@ The crypt houses **6 distinct enemy types (`ENM_*`)** plus **1 multi-phase final
 ## 4. Final Boss: `BOSS_FORGOTTEN_KING` (`R20` — The Forgotten King's Sanctum)
 
 - **Lore & Presence**: King Malakor (`48 x 48 px` towering armored shade), displaying `UI_BOSS_BAR` across the bottom/top-edge safe frame with **60 HP** divided into three clear 20-HP phase notches.
-- **Sanctum Arena (`R20`)**: Features 4 stone pillars that block `VFX_DARK_BOLT` volleys (pillars are indestructible cover unless grazed by Phase 3 shockwaves? Keeping pillars solid indestructible cover is much fairer and cleaner for a 2D pixel action-RPG!).
+- **Sanctum Arena (`R20`)**: Features 4 solid, indestructible stone pillars that provide reliable line-of-sight cover against `VFX_DARK_BOLT` volleys.
 
 | Phase | HP Threshold | New Attacks & Mechanics | Telegraph & Punish Window |
 | :--- | :---: | :--- | :--- |

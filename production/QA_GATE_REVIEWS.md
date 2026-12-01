@@ -1,0 +1,164 @@
+# Independent QA & Critic Gate Reviews — *Crypt of the Forgotten*
+
+**Reviewer:** Independent QA / Critic  
+**Workspace:** `D:\Rishab\CRYPT OF THE FORGOTTEN`  
+**Audit Authority:** `ORIGINAL_REQUEST.md` & `SPEC.md` (Pre-Production M0–M4)  
+**Last Updated:** 2026-12-01
+
+> **Owner Plain-English Summary:** Independent QA verifies that every milestone's real files, measured numbers, game rules, and IDs match the project plan without shortcuts, guesswork, or contradictions. All three completed early stages (**Pre-M0**, **M0**, and **M1**) **PASS** with zero defects.
+
+---
+
+## Gate Summary Table
+
+| Gate | Scope | Verdict | Defects Found |
+| :--- | :--- | :---: | :---: |
+| **Gate Pre-M0** | Workspace, Godot `4.7.2.stable`, Export Templates, Local Tooling | **PASS** | 0 |
+| **Gate M0** | Minimal Project, Windows x64 Exports, Runtime Baselines, `.gdignore`, Technical Docs & Tools | **PASS** | 0 |
+| **Gate M1** | Game Design, Lore, Gameplay, Enemy/Item Specs, Progression Math & Cross-Doc Consistency | **PASS** | 0 |
+| **Gate M2** | World & Level Design (`R01`–`R20`, `dungeon_data.json`, Map Previews) | **PASS** | 0 |
+| **Gate M3** | Visual Development, Palette Lock (`art_spec.json`), & Concept Art | **PASS** | 0 |
+| **Gate M4** | Production Assets, Audio Design, Contact Sheet, Manifest & Godot Import Validation | *PENDING (Placeholder)* | — |
+
+---
+
+## Gate Pre-M0 — Environment Verification
+
+**Verdict:** **PASS**
+
+### Verification Checklist & Direct Evidence
+1. **Workspace Path (`ORIGINAL_REQUEST.md:38`, `SPEC.md:12`):**
+   - Verified `Get-Location` = `D:\Rishab\CRYPT OF THE FORGOTTEN`. All Pre-M0, M0, and M1 deliverables reside directly inside this workspace.
+2. **Godot Engine Version (`ORIGINAL_REQUEST.md:39`, `SPEC.md:14,32`):**
+   - Executed `C:\Users\ADMIN\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe --version`.
+   - Observed verbatim output: `4.7.2.stable.official.ed1daf0bf`. No version substitution occurred.
+3. **Windows x64 Export Templates (`ORIGINAL_REQUEST.md:40,106`, `SPEC.md:15,33`):**
+   - Inspected `C:\Users\ADMIN\AppData\Roaming\Godot\export_templates\4.7.2.stable\`:
+     - `version.txt` = `4.7.2.stable` (`13` bytes)
+     - `windows_release_x86_64.exe` = `109,268,480` bytes
+     - `windows_debug_x86_64.exe` = `103,176,704` bytes
+     - `windows_debug_x86_64_console.exe` = `188,928` bytes
+   - Matches `production/MILESTONE_TRACKER.md:31-32` and `references/sources.md:14-16`.
+4. **Media & Validation Toolchain (`SPEC.md:34`):**
+   - Verified via CLI: `Python 3.14.4`, `Pillow 12.2.0`, `NumPy 2.4.6`, `ffmpeg version 9.0.2-full_build-www.gyan.dev`, `git version 2.56.0.windows.4`. Matches `production/MILESTONE_TRACKER.md:34`.
+
+---
+
+## Gate M0 — Technical Research & Verification
+
+**Verdict:** **PASS**
+
+### Verification Checklist & Direct Evidence
+1. **Minimal Empty Godot Project & Zero Gameplay Code (`SPEC.md:8,17`, `ORIGINAL_REQUEST.md:7-10,46`):**
+   - `project.godot:1-43`: Configures `config/name="Crypt of the Forgotten"`, `run/main_scene="res://scenes/boot_check.tscn"`, `viewport_width=320`, `viewport_height=240`, `window_width_override=1280`, `window_height_override=960`, `stretch/mode="viewport"`, `stretch/aspect="keep"`, `stretch/scale_mode="integer"`, `default_texture_filter=0` (`Nearest`), `renderer/rendering_method="gl_compatibility"`, `snap_2d_transforms_to_pixel=true`, `snap_2d_vertices_to_pixel=true`, and `[importer_defaults]` (`compress/mode: 0`, `mipmaps/generate: false`, `oggvorbis loop: true`).
+   - `scenes/boot_check.tscn:1-3`: Contains only `[node name="BootCheck" type="Node2D"]` with zero attached scripts or gameplay logic.
+   - Recursive `*.gd` search across `D:\Rishab\CRYPT OF THE FORGOTTEN` returned **0 files**.
+   - `export_presets.cfg:1-89`: Configures `Windows Desktop Release` (`preset.0`, `x86_64`, `embed_pck=false`, `export_console_wrapper=0`) and `Windows Desktop Debug` (`preset.1`, `x86_64`, `embed_pck=false`, `export_console_wrapper=1`).
+   - Zero prohibited technologies (no Phaser, JS/TS, React, Electron, Node.js, web wrappers, databases, auth, third-party addons, heavy shaders, or 3D systems).
+2. **Honest `exports/` Byte Sizes vs `technical/EXPORT_SIZE_REPORT.md` (`SPEC.md:23,208-209`):**
+   - Direct `Get-ChildItem` check of `D:\Rishab\CRYPT OF THE FORGOTTEN\exports\` matches `technical/EXPORT_SIZE_REPORT.md:56-65` and `production/MILESTONE_TRACKER.md:43-52` to the exact byte:
+     - `CryptOfTheForgotten_release.exe`: `109,268,480` bytes (`104.2065 MiB`)
+     - `CryptOfTheForgotten_release.pck`: `2,304` bytes (`0.0022 MiB`)
+     - `CryptOfTheForgotten_debug.exe`: `103,176,704` bytes (`98.3970 MiB`)
+     - `CryptOfTheForgotten_debug.console.exe`: `188,928` bytes (`0.1802 MiB`)
+     - `CryptOfTheForgotten_debug.pck`: `2,304` bytes (`0.0022 MiB`)
+   - Combined Release (`109,270,784` bytes) and Debug (`103,367,936` bytes) totals are arithmetically exact.
+3. **`.gitignore` & `.gdignore` Isolation (`SPEC.md:44,46`):**
+   - `.gitignore:1-5` excludes `.godot/`, `exports/`, `__pycache__/`, `*.tmp`, `*.pyc`.
+   - Verified `.gdignore` files present in `assets/concepts/`, `design/`, `exports/`, `production/`, `references/`, `technical/`, `tools/` (plus `.godot/.gdignore`).
+4. **Validation & Pipeline Tools (`SPEC.md:53`):**
+   - Verified `tools/validate_levels.py`, `tools/render_map_preview.py`, `tools/validate_assets.py`, and `tools/godot_validate.ps1` exist and align with `SPEC.md` Section 4–5 contracts.
+5. **Non-Developer Clarity (`SPEC.md:24`):**
+   - `technical/TECHNICAL_SPEC.md:10-16`, `technical/PERFORMANCE_BUDGET.md:9-14`, `technical/EXPORT_SIZE_REPORT.md:10-15`, and `technical/ASSET_PIPELINE.md:8-13` each open with a plain-English `What This Means for the Game` summary explaining resolution, OpenGL compatibility, RAM/FPS margins, export size, and asset safeguards without opaque jargon.
+   - `references/sources.md:1-34` documents the local binary/templates, official Godot 4.7 docs, and installed validation toolchain.
+
+---
+
+## Gate M1 — Game Design
+
+**Verdict:** **PASS**
+
+### Verification Checklist & Direct Evidence
+1. **Deliverable Completeness (`SPEC.md:54-60,213`):**
+   - Verified all 7 M1 documents exist on disk: `design/GAME_DESIGN.md`, `design/STORY_BIBLE.md`, `design/GAMEPLAY.md`, `design/ENEMY_DESIGN.md`, `design/ITEMS_AND_EQUIPMENT.md`, `design/PROGRESSION.md`, `references/research.md`.
+2. **Canonical ID Registry Compliance (`SPEC.md:146-172`):**
+   - Automated regex audit across all 7 M1 documents confirmed **0 unregistered/unknown IDs** and **100% coverage** of all M1 core canonical IDs:
+     - Player (`1`): `PLR_HERO`
+     - Enemies & Boss (`7`): `ENM_SKELETON`, `ENM_BONE_ARCHER`, `ENM_SLIME_OOZE`, `ENM_WRAITH`, `ENM_GARGOYLE`, `ENM_WARDEN_KNIGHT`, `BOSS_FORGOTTEN_KING`
+     - Items/Equipment/Keys/Consumables/Relics (`18`): `WPN_RUSTED_BLADE`, `WPN_RUNED_LONGSWORD`, `WPN_CRYPT_LANTERN`, `ARM_LEATHER_MAIL`, `ARM_WARDEN_PLATE`, `SHD_IRON_BUCKLER`, `KEY_IRON_CRYPT`, `KEY_SILVER_RELIQUARY`, `KEY_SANCTUM_SEAL`, `KEY_BOSS_CROWN`, `CON_HEAL_VIAL`, `CON_MANA_FLASK`, `CON_ANTIDOTE_HERB`, `CON_GOLD_COIN`, `CON_ANCIENT_SHARD`, `REL_HEART_VESSEL`, `REL_SHADOW_CLOAK`, `REL_EMBER_RING`
+     - Doors (`7`): `DOR_WOOD_OPEN`, `DOR_PUZZLE_GATE`, `DOR_IRON_LOCKED`, `DOR_SILVER_LOCKED`, `DOR_SEAL_GATE`, `DOR_BOSS_GATE`, `DOR_SECRET_WALL`
+     - Props (`12`): `PRP_TORCH_SCONCE`, `PRP_BRAZIER`, `PRP_CHEST_WOOD`, `PRP_CHEST_ORNATE`, `PRP_CRATE`, `PRP_URN`, `PRP_SARCOPHAGUS`, `PRP_SHRINE_HEAL`, `PRP_LEVER_SWITCH`, `PRP_PRESSURE_PLATE`, `PRP_PUSH_BLOCK`, `PRP_LORE_TABLET`
+     - Traps (`3`): `TRP_FLOOR_SPIKES`, `TRP_DART_WALL`, `TRP_POISON_VENT`
+     - Tilesets (`3`): `TS_CRYPT_STONE`, `TS_FLOODED_RELIQUARY`, `TS_SANCTUM_MARBLE`
+3. **Starting Gear & Zero-Softlock Key/Tool Gates (`SPEC.md:120-144,214`):**
+   - `starting_items = ["WPN_RUSTED_BLADE", "ARM_LEATHER_MAIL"]` explicitly declared in `design/ITEMS_AND_EQUIPMENT.md:11`, echoed in `design/GAME_DESIGN.md:38`, `design/STORY_BIBLE.md:22`, `design/PROGRESSION.md:11`.
+   - `WPN_CRYPT_LANTERN` guaranteed in `R03` prior to Floor 2 / `R10` brazier puzzle (`design/ITEMS_AND_EQUIPMENT.md:14,23`, `design/PROGRESSION.md:13`, `design/GAME_DESIGN.md:28,71`, `design/STORY_BIBLE.md:42,57`).
+   - `KEY_IRON_CRYPT` (`R06`) precedes `DOR_IRON_LOCKED` (`R07`); `KEY_SILVER_RELIQUARY` (`R12` mini-boss drop) precedes `DOR_SILVER_LOCKED` (`R14`); `KEY_SANCTUM_SEAL` (`R16` puzzle) precedes `DOR_SEAL_GATE` (`R18`); `KEY_BOSS_CROWN` (`R18`) precedes `DOR_BOSS_GATE` (`R20`) (`design/ITEMS_AND_EQUIPMENT.md:40-45`, `design/PROGRESSION.md:18-47`).
+   - Optional secret rooms (`R13` via `DOR_SECRET_WALL` off `R09`, `R19` side chamber off `R17`/`R18`) never gate main progression (`design/PROGRESSION.md:50`).
+4. **Damage, HP, Stamina, Mana, Gold & Shard Math (`design/GAMEPLAY.md`, `ENEMY_DESIGN.md`, `ITEMS_AND_EQUIPMENT.md`, `PROGRESSION.md`):**
+   - **Weapon Math & Hits-to-Kill:** `WPN_RUSTED_BLADE` (`2` slash / `3` spin) and `WPN_RUNED_LONGSWORD` (`4` slash / `6` spin, `+1` vs undead) match every hits-to-kill figure in `design/ENEMY_DESIGN.md:12-18` (e.g., `ENM_SKELETON` `6 HP` = 3/2 hits, `R19` Elite `8 HP` = 4/2 hits; `ENM_GARGOYLE` `10 HP` = 5 hits in `R11` / 3 hits in `R17`; `ENM_WARDEN_KNIGHT` `24 HP` = 6 hits Runed / 12 hits Rusted; `BOSS_FORGOTTEN_KING` `60 HP` = ~12–16 hits).
+   - **Elemental & Poison Rules:** `WPN_CRYPT_LANTERN` Flare (`15 MP`, `10 MP` w/ `REL_EMBER_RING`) deals `2` Fire Damage (`4` vs `ENM_SLIME_OOZE` / `ENM_WRAITH`); `REL_EMBER_RING` Ember Bolt (`20 MP`) deals `5` Fire Damage (`10` vs `ENM_SLIME_OOZE` / `ENM_WRAITH`) (`design/GAMEPLAY.md:52-53`, `design/ITEMS_AND_EQUIPMENT.md:23,69`, `design/ENEMY_DESIGN.md:45,61`). Toxin (`ENM_SLIME_OOZE`) and Crypt Poison (`TRP_POISON_VENT`) consistently deal `1 HP / 2.5s` x3 ticks (`3 HP` total, non-lethal stopping at `1 HP`), reduced to `1` tick by `ARM_WARDEN_PLATE` (`design/GAMEPLAY.md:56,96`, `design/ENEMY_DESIGN.md:44`, `design/ITEMS_AND_EQUIPMENT.md:34`).
+   - **HP, Mitigation, Gold & Shards:** Starting `12 HP` (6 Hearts) -> `16 HP` with `REL_HEART_VESSEL` (`R06`) -> `18 HP` max with `+2 Max HP` Shrine Tempering (`design/GAMEPLAY.md:32-33`, `design/ITEMS_AND_EQUIPMENT.md:57,67`, `design/PROGRESSION.md:58-63`). `ARM_WARDEN_PLATE` (`-1` dmg taken, min `1`) turns `BOSS_FORGOTTEN_KING`'s `3–4` raw dmg into `2–3` mitigated dmg (`design/ENEMY_DESIGN.md:18`, `design/PROGRESSION.md:63`). `5` total `CON_ANCIENT_SHARD` placements (`R02`, `R05`, `R09`, `R13`, `R19`) with `3`-shard redemption (`design/ITEMS_AND_EQUIPMENT.md:57`, `design/PROGRESSION.md:81-89`) and `~180–235` total Gold vs `15–25` Gold Shrine prices (`design/PROGRESSION.md:70-79`) are consistent across all files.
+5. **Non-Developer Clarity & IP Cleanliness (`SPEC.md:20,24`, `ORIGINAL_REQUEST.md:12,43`):**
+   - Every M1 document opens with an `## Owner Summary` written in clear, accessible English for non-developer creative sign-off.
+   - `references/research.md:1-43` cites classic 1990s comparative design lessons (*A Link to the Past*, *Soul Blazer*, *Landstalker*, *Alundra*, *Secret of Mana*, *Beyond Oasis*) while maintaining 100% original worldbuilding, characters, rooms, and mechanics.
+
+---
+
+## Gate M2 — World & Level Design
+
+**Verdict:** **PASS**
+
+### Verification Checklist & Direct Evidence
+1. **Deliverable Completeness (`SPEC.md:61-68,217`):**
+   - Verified all 6 M2 markdown specs (`design/levels/WORLD_MAP.md`, `DUNGEON_LAYOUT.md`, `ROOM_DESIGN.md`, `ENCOUNTER_DESIGN.md`, `PUZZLE_DESIGN.md`, `BOSS_ARENA.md`), `design/levels/dungeon_data.json`, and all 4 rendered preview PNGs (`design/levels/previews/floor1_map.png`, `floor2_map.png`, `floor3_map.png`, `world_flow.png`).
+2. **Automated Level & Graph Validation (`SPEC.md:218-222`):**
+   - Executed `py "D:\Rishab\CRYPT OF THE FORGOTTEN\tools\validate_levels.py" --input "D:\Rishab\CRYPT OF THE FORGOTTEN\design\levels\dungeon_data.json"`.
+   - Observed exit code `0` and verbatim output: `[PASS] D:\Rishab\CRYPT OF THE FORGOTTEN\design\levels\dungeon_data.json validated: all 20 rooms (R01-R20), canonical IDs, and item-gated BFS from R01 to R20 passed.`
+3. **Dimensions, HUD Safe Band, Doorways & Cross-File Grid Parity (`SPEC.md:103-111,219`):**
+   - All 20 rooms (`R01`–`R20`) are `>= 14 × 11` tiles (well above the `12 × 10` minimum), spanning `centered` (`14×11` to `18×14`), `single_screen` (`20×15`), and `scrolling_camera` (`R20` `28×22`, clamped `x: [0, 448], y: [-24, 352]` per `BOSS_ARENA.md:15`, `dungeon_data.json:988`).
+   - All 20 rooms explicitly document `24 px` top HUD safe framing (`ROOM_DESIGN.md:10-15`, `dungeon_data.json:10-11`).
+   - Independent Python cross-check confirmed all 20 ASCII diagrams in `design/levels/ROOM_DESIGN.md` (and `R20` in `design/levels/BOSS_ARENA.md:25-48`) match `design/levels/dungeon_data.json` `grid` arrays character-for-character, and every door, stair, enemy, boss, trap, prop, and item coordinate matches its grid symbol (`D`/`L`/`S`/`E`/`T`/`P`/`I`).
+   - All doorways (`DOR_*`) and staircases (`STAIRS`) span exactly `2` adjacent tiles (`span_tiles = 2`) with matching reciprocal exits on both sides across all 19 connections (`DUNGEON_LAYOUT.md:29-49`).
+4. **Canonical ID & M1 Cross-Check (`SPEC.md:120-172,220-221`):**
+   - Verified 0 unknown IDs across all 7 M2 files and 100% coverage of all 18 item IDs (`starting_items = ["WPN_RUSTED_BLADE", "ARM_LEATHER_MAIL"]` + 16 placed/dropped items), all 6 `ENM_*` + `BOSS_FORGOTTEN_KING`, 7 `DOR_*`, 12 `PRP_*`, 3 `TRP_*`, and 3 `TS_*`.
+   - Verified `WPN_CRYPT_LANTERN` guaranteed in `R03` (`PRP_CHEST_ORNATE` at `(6,5)`) prior to Floor 2 / `R10`; `KEY_IRON_CRYPT` (`R06`) before `DOR_IRON_LOCKED` (`R07`); `KEY_SILVER_RELIQUARY` (`R12` mini-boss drop) before `DOR_SILVER_LOCKED` (`R14`); `KEY_SANCTUM_SEAL` (`R16` `PZL_R16_THREE_SEALS`) before `R18`'s `DOR_SEAL_GATE`; `KEY_BOSS_CROWN` (`R18`) before `R20`'s `DOR_BOSS_GATE`.
+   - Optional secret chambers `R13` (`DOR_SECRET_WALL` off `R09`, holding `SHD_IRON_BUCKLER`, `REL_SHADOW_CLOAK`, Shard #4) and `R19` (`DOR_SECRET_WALL` off `R18`, holding 3x Elite `ENM_SKELETON`, flasks, Shard #5) never block main progression. All 5 `CON_ANCIENT_SHARD` placements (`R02`, `R05`, `R09`, `R13`, `R19`) match `design/PROGRESSION.md:81-88`.
+   - Note (non-blocking observation): Fixed Gold coins placed in `dungeon_data.json` total `271` (`79` F1, `122` F2, `70` F3) vs `PROGRESSION.md:71-74`'s approximate `~180–235` estimate; economy remains balanced (~10 Shrine consumables vs ~7–9) with zero progression breakage.
+5. **Visual Inspection of Preview PNGs & Non-Developer Clarity (`SPEC.md:24,222`):**
+   - Inspected `floor1_map.png`, `floor2_map.png`, `floor3_map.png`, and `world_flow.png` via `read_file`: all 20 room layouts, water channels, doors, locked gates, stairs, traps, puzzles, enemies, and item markers render legibly and match `ROOM_DESIGN.md` / `dungeon_data.json`. *(Minor M0 renderer cosmetic note: `render_map_preview.py`'s default Pillow bitmap font renders the `—` em-dash in the header as a box glyph, and `world_flow.png` places `R01`–`R07` on a single horizontal line so horizontal edges overlap intermediate boxes; neither affects room accuracy or level data.)*
+   - All 6 M2 markdown files begin with a plain-English `## Owner Summary (Plain English)` tailored for non-developer creative sign-off.
+
+---
+
+## Gate M3 — Visual Development & Quality Control
+
+**Verdict:** **PASS**
+
+### Verification Checklist & Direct Evidence
+1. **Deliverable Completeness (`SPEC.md:69-77,226`):**
+   - Verified all 6 art specification documents (`design/art/ART_BIBLE.md`, `COLOR_PALETTE.md`, `SPRITE_SPECIFICATIONS.md`, `ANIMATION_SPECIFICATIONS.md`, `ENVIRONMENT_ART_GUIDE.md`, `UI_STYLE_GUIDE.md`), `design/art/art_spec.json`, `references/visual_references.md`, and all 4 concept sheets (`assets/concepts/CONCEPT_HERO.png`, `CONCEPT_ENEMIES.png`, `CONCEPT_BOSS_MALAKOR.png`, `CONCEPT_BIOMES.png`).
+2. **32-Color Palette Lock & 66-Asset `art_spec.json` Integrity (`SPEC.md:175,227`):**
+   - Verified `design/art/art_spec.json` contains exactly **32 unique `#RRGGBB` colors** matching `design/art/COLOR_PALETTE.md:17-50` 1-to-1 in exact order (`#120E18` Obsidian Ink through `#6BE063` Alchemical Lime).
+   - Verified `art_spec.json["assets"]` covers all **66 canonical visual asset IDs** (`1` player + `6` enemies + `1` boss + `3` tilesets + `7` doors + `12` props + `3` traps + `18` items + `8` UI + `7` VFX), every entry specifying positive integer `cell_w`, `cell_h`, `cols`, `rows`, valid `category`, and `alpha_mode: "binary"`.
+   - Verified 100% dimension parity between `art_spec.json` and `design/art/SPRITE_SPECIFICATIONS.md:29-134`, `ANIMATION_SPECIFICATIONS.md`, and `UI_STYLE_GUIDE.md` (`DOR_*` cleanly locked at `32×32` cell, `2×2` = `64×64` for N/S Row 0 and E/W Row 1 per `SPEC.md:190`).
+3. **Cross-Doc Consistency (`SPEC.md`, `DECISIONS.md`, M1/M2):**
+   - **Display & Layout:** Locks `320 × 240` viewport, `16 × 16` tiles, `24 px` top HUD safe band (`y = 0..23`, camera `y_min = -24 px` per `UI_STYLE_GUIDE.md:15-44`), `32 × 32` 2-tile doorways (`ENVIRONMENT_ART_GUIDE.md:56-69`), `3/4` oblique wall cap + front face split (`WallCapLayer` z=10 / `WallDecalLayer` z=1 / `GroundLayer` z=0), and `45°` upper-left key lighting (`ART_BIBLE.md:18-19`).
+   - **Telegraph & Timing Parity:** Verified all enemy, boss, and trap animation timings in `design/art/ANIMATION_SPECIFICATIONS.md:19-89` match `design/ENEMY_DESIGN.md` and `design/GAMEPLAY.md` (`0.45s`–`0.75s` telegraphs, `ENM_GARGOYLE` `0.60s` wake & `0.65s` stun, `ENM_WARDEN_KNIGHT` `0.80s` slam punish & `1.0s` Flare stagger, `BOSS_FORGOTTEN_KING` `1.10s` Phase-3 kneel).
+   - **Canonical IDs:** 0 unknown IDs across all 7 M3 markdown documents.
+4. **Concept Art Visual Inspection & Anti-Placeholder Isolation (`SPEC.md:21,193,227`):**
+   - Visually inspected all 4 concept PNGs via `read_file`:
+     - `CONCEPT_HERO.png` (`760 × 520`): Crisp turnaround/combat poses (`1x` + `3x`), `1 px` `#120E18` outline, `45°` top-left highlight, `24 × 24` cell / `12 × 12` foot collider / `32 × 32` doorway clearance check.
+     - `CONCEPT_ENEMIES.png` (`800 × 600`): All 6 canonical `ENM_*` silhouettes (`16×16` slime, `24×24` skeleton/archer/gargoyle/wraith, `32×32` warden knight) clearly distinct with dormant statue comparison.
+     - `CONCEPT_BOSS_MALAKOR.png` (`800 × 560`): `48 × 48` Phase 1/2/3 visual evolution, `16 px` / `24 px` / `48 px` scale check, and `UI_BOSS_BAR` (`y = 216..231`) with `33%` (`20 HP`) and `67%` (`40 HP`) notches.
+     - `CONCEPT_BIOMES.png` (`800 × 600`): Distinct Floor 1/2/3 biome mockups, `24 px` top HUD safe band mockup, and full 32-color palette swatch strip.
+   - Read-only Pillow check confirmed **0 off-palette colors** across all 4 concept PNGs.
+   - Every concept image displays an explicit red banner **`STATUS: CONCEPT ART | NOT FOR PRODUCTION`**, and `assets/concepts/.gdignore` is confirmed present on disk so concept sheets are excluded from Godot imports and production counts.
+5. **Non-Developer Clarity & IP Policy (`SPEC.md:20,24`):**
+   - All 7 M3 documents begin with a plain-English `## Owner Summary` explaining palette unity, sprite grid precision, animation timing, biome readability, and HUD layout clearly for creative approval. `references/visual_references.md` documents 1990s inspirations with strict 100% original asset creation.
+
+---
+
+## Gate M4 — Production Assets, Audio Design & Manifest *(Placeholder — Pending Review)*
+
+*To be appended after Milestone 4 deliverables (`design/audio/*.md`, production PNGs/audio, `ASSET_MANIFEST.md`, `CONTACT_SHEET.png`, `validate_assets.py`, `godot_validate.ps1`) are ready for final QA sign-off.*

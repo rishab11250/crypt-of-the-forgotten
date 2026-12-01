@@ -1,0 +1,1037 @@
+{
+  "title": "Crypt of the Forgotten",
+  "version": "1.0.0-m2",
+  "tile_size_px": 16,
+  "viewport_px": {
+    "width": 320,
+    "height": 240,
+    "tiles_w": 20,
+    "tiles_h": 15,
+    "hud_top_reserve_px": 24,
+    "playable_height_px": 216
+  },
+  "starting_items": [
+    "WPN_RUSTED_BLADE",
+    "ARM_LEATHER_MAIL"
+  ],
+  "tile_legend": {
+    "#": "Solid wall / indestructible pillar",
+    ".": "Walkable floor",
+    "~": "Shallow floodwater / cistern channel",
+    " ": "Chasm void",
+    "D": "Unlocked or secret doorway (2-tile span)",
+    "L": "Locked, puzzle-gated, or boss gate (2-tile span)",
+    "S": "Staircase between floors (2-tile span)",
+    "T": "Trap (TRP_FLOOR_SPIKES, TRP_DART_WALL, TRP_POISON_VENT)",
+    "P": "Interactive prop, shrine, brazier, lever, tablet, or cover",
+    "E": "Enemy or Boss spawn point",
+    "I": "Chest, key pedestal, weapon, armor, relic, or shard"
+  },
+  "puzzles": [
+    {
+      "id": "PZL_R04_BONE_GATE",
+      "room": "R04",
+      "name": "Twin Bone-Gate Plates",
+      "type": "push_block_pressure_plate",
+      "requires_items": [],
+      "unlocks_doors": ["R04->R05"],
+      "rewards": []
+    },
+    {
+      "id": "PZL_R10_FOUR_BRAZIERS",
+      "room": "R10",
+      "name": "Hymn of Four Flames",
+      "type": "clockwise_brazier_ignition",
+      "requires_items": ["WPN_CRYPT_LANTERN"],
+      "unlocks_doors": ["R10->R11", "R10->R12"],
+      "rewards": []
+    },
+    {
+      "id": "PZL_R16_THREE_SEALS",
+      "room": "R16",
+      "name": "Canticle of the Three Seals",
+      "type": "three_lever_alignment",
+      "requires_items": [],
+      "unlocks_doors": [],
+      "rewards": ["KEY_SANCTUM_SEAL"]
+    }
+  ],
+  "connections": [
+    {"from": "R01", "to": "R02", "door_type": "DOR_WOOD_OPEN", "bidirectional": true},
+    {"from": "R01", "to": "R03", "door_type": "DOR_WOOD_OPEN", "bidirectional": true},
+    {"from": "R02", "to": "R04", "door_type": "DOR_WOOD_OPEN", "bidirectional": true},
+    {"from": "R04", "to": "R05", "door_type": "DOR_PUZZLE_GATE", "requires_puzzles": ["PZL_R04_BONE_GATE"], "bidirectional": true},
+    {"from": "R05", "to": "R06", "door_type": "DOR_WOOD_OPEN", "bidirectional": true},
+    {"from": "R05", "to": "R07", "door_type": "DOR_IRON_LOCKED", "requires_items": ["KEY_IRON_CRYPT"], "bidirectional": true},
+    {"from": "R07", "to": "R08", "door_type": "STAIRS", "bidirectional": true},
+    {"from": "R08", "to": "R09", "door_type": "DOR_WOOD_OPEN", "bidirectional": true},
+    {"from": "R08", "to": "R10", "door_type": "DOR_WOOD_OPEN", "bidirectional": true},
+    {"from": "R09", "to": "R13", "door_type": "DOR_SECRET_WALL", "requires_items": ["WPN_CRYPT_LANTERN"], "bidirectional": true},
+    {"from": "R10", "to": "R11", "door_type": "DOR_PUZZLE_GATE", "requires_puzzles": ["PZL_R10_FOUR_BRAZIERS"], "bidirectional": true},
+    {"from": "R10", "to": "R12", "door_type": "DOR_PUZZLE_GATE", "requires_puzzles": ["PZL_R10_FOUR_BRAZIERS"], "bidirectional": true},
+    {"from": "R12", "to": "R14", "door_type": "DOR_SILVER_LOCKED", "requires_items": ["KEY_SILVER_RELIQUARY"], "bidirectional": true},
+    {"from": "R14", "to": "R15", "door_type": "STAIRS", "bidirectional": true},
+    {"from": "R15", "to": "R16", "door_type": "DOR_WOOD_OPEN", "bidirectional": true},
+    {"from": "R15", "to": "R17", "door_type": "DOR_WOOD_OPEN", "bidirectional": true},
+    {"from": "R15", "to": "R18", "door_type": "DOR_SEAL_GATE", "requires_items": ["KEY_SANCTUM_SEAL"], "bidirectional": true},
+    {"from": "R18", "to": "R19", "door_type": "DOR_SECRET_WALL", "requires_items": ["WPN_CRYPT_LANTERN"], "bidirectional": true},
+    {"from": "R18", "to": "R20", "door_type": "DOR_BOSS_GATE", "requires_items": ["KEY_BOSS_CROWN"], "bidirectional": true}
+  ],
+  "rooms": {
+    "R01": {
+      "id": "R01",
+      "name": "Crypt Entrance Hall",
+      "floor": 1,
+      "tileset": "TS_CRYPT_STONE",
+      "width": 16,
+      "height": 12,
+      "viewport_mode": "centered",
+      "spawn_point": {"x": 7.5, "y": 8.5},
+      "enemies": [],
+      "items": [],
+      "props": [
+        {"id": "PRP_LORE_TABLET", "x": 7, "y": 2, "note": "Oath of the Threshold"},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 12, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 10},
+        {"id": "PRP_TORCH_SCONCE", "x": 12, "y": 8},
+        {"id": "PRP_URN", "x": 3, "y": 4, "drop": "CON_GOLD_COIN", "amount": 4},
+        {"id": "PRP_URN", "x": 12, "y": 4, "drop": "CON_GOLD_COIN", "amount": 4},
+        {"id": "PRP_URN", "x": 12, "y": 10},
+        {"id": "PRP_CRATE", "x": 3, "y": 8, "drop": "CON_GOLD_COIN", "amount": 3}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "W", "target": "R02", "span_tiles": 2, "tiles": [[0, 5], [0, 6]]},
+        {"id": "DOR_WOOD_OPEN", "direction": "E", "target": "R03", "span_tiles": 2, "tiles": [[15, 5], [15, 6]]}
+      ],
+      "grid": [
+        "################",
+        "#..P........P..#",
+        "#......PP......#",
+        "#..............#",
+        "#..P........P..#",
+        "D..............D",
+        "D..............D",
+        "#..............#",
+        "#..P........P..#",
+        "#..............#",
+        "#..P........P..#",
+        "################"
+      ]
+    },
+    "R02": {
+      "id": "R02",
+      "name": "West Ossuary",
+      "floor": 1,
+      "tileset": "TS_CRYPT_STONE",
+      "width": 18,
+      "height": 13,
+      "viewport_mode": "centered",
+      "enemies": [
+        {"id": "ENM_SKELETON", "x": 7, "y": 2, "patrol": [[7, 2], [11, 2]]},
+        {"id": "ENM_SKELETON", "x": 10, "y": 6, "patrol": [[8, 6], [13, 6]]}
+      ],
+      "items": [
+        {"id": "CON_HEAL_VIAL", "x": 14, "y": 10, "container": "PRP_CHEST_WOOD"},
+        {"id": "CON_GOLD_COIN", "x": 14, "y": 10, "amount": 12, "container": "PRP_CHEST_WOOD"},
+        {"id": "CON_ANCIENT_SHARD", "x": 1, "y": 1, "shard_index": 1, "note": "Behind smashable PRP_CRATE cluster"}
+      ],
+      "props": [
+        {"id": "PRP_CRATE", "x": 2, "y": 1},
+        {"id": "PRP_CRATE", "x": 1, "y": 2},
+        {"id": "PRP_CRATE", "x": 2, "y": 2},
+        {"id": "PRP_CRATE", "x": 3, "y": 8, "drop": "CON_GOLD_COIN", "amount": 3},
+        {"id": "PRP_CRATE", "x": 4, "y": 8},
+        {"id": "PRP_SARCOPHAGUS", "x": 5, "y": 3},
+        {"id": "PRP_SARCOPHAGUS", "x": 11, "y": 3},
+        {"id": "PRP_URN", "x": 16, "y": 5, "drop": "CON_GOLD_COIN", "amount": 3},
+        {"id": "PRP_URN", "x": 13, "y": 8},
+        {"id": "PRP_URN", "x": 14, "y": 8, "drop": "CON_GOLD_COIN", "amount": 3},
+        {"id": "PRP_TORCH_SCONCE", "x": 16, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 10},
+        {"id": "PRP_CHEST_WOOD", "x": 14, "y": 10}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "E", "target": "R01", "span_tiles": 2, "tiles": [[17, 5], [17, 6]]},
+        {"id": "DOR_WOOD_OPEN", "direction": "N", "target": "R04", "span_tiles": 2, "tiles": [[8, 0], [9, 0]]}
+      ],
+      "grid": [
+        "########DD########",
+        "#IP.............P#",
+        "#PP....E.........#",
+        "#....PP....PP....#",
+        "#....PP....PP....#",
+        "#...............PD",
+        "#.........E......D",
+        "#................#",
+        "#..PP........PP..#",
+        "#................#",
+        "#..P..........I..#",
+        "#................#",
+        "##################"
+      ]
+    },
+    "R03": {
+      "id": "R03",
+      "name": "East Rest Alcove",
+      "floor": 1,
+      "tileset": "TS_CRYPT_STONE",
+      "width": 14,
+      "height": 12,
+      "viewport_mode": "centered",
+      "enemies": [],
+      "items": [
+        {"id": "WPN_CRYPT_LANTERN", "x": 6, "y": 5, "container": "PRP_CHEST_ORNATE", "guaranteed": true}
+      ],
+      "props": [
+        {"id": "PRP_SHRINE_HEAL", "x": 6, "y": 2, "checkpoint": true},
+        {"id": "PRP_CHEST_ORNATE", "x": 6, "y": 5},
+        {"id": "PRP_LORE_TABLET", "x": 6, "y": 9, "note": "The Fallen Warden's Note"},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 10, "y": 1},
+        {"id": "PRP_URN", "x": 3, "y": 8, "drop": "CON_GOLD_COIN", "amount": 4},
+        {"id": "PRP_URN", "x": 10, "y": 8, "drop": "CON_GOLD_COIN", "amount": 4}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "W", "target": "R01", "span_tiles": 2, "tiles": [[0, 5], [0, 6]]}
+      ],
+      "grid": [
+        "##############",
+        "#..P......P..#",
+        "#.....PP.....#",
+        "#.....PP.....#",
+        "#............#",
+        "D.....I......#",
+        "D............#",
+        "#............#",
+        "#..P......P..#",
+        "#.....PP.....#",
+        "#............#",
+        "##############"
+      ]
+    },
+    "R04": {
+      "id": "R04",
+      "name": "Bone-Gate Puzzle Chamber",
+      "floor": 1,
+      "tileset": "TS_CRYPT_STONE",
+      "width": 20,
+      "height": 15,
+      "viewport_mode": "single_screen",
+      "puzzles": ["PZL_R04_BONE_GATE"],
+      "enemies": [],
+      "items": [
+        {"id": "CON_GOLD_COIN", "x": 16, "y": 11, "amount": 6, "container": "PRP_URN"}
+      ],
+      "props": [
+        {"id": "PRP_PRESSURE_PLATE", "x": 5, "y": 2},
+        {"id": "PRP_PRESSURE_PLATE", "x": 14, "y": 2},
+        {"id": "PRP_PUSH_BLOCK", "x": 6, "y": 7},
+        {"id": "PRP_PUSH_BLOCK", "x": 13, "y": 7},
+        {"id": "PRP_LEVER_SWITCH", "x": 3, "y": 11, "note": "Resets push blocks if unsolved"},
+        {"id": "PRP_SARCOPHAGUS", "x": 3, "y": 6},
+        {"id": "PRP_SARCOPHAGUS", "x": 15, "y": 6},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 16, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 16, "y": 13},
+        {"id": "PRP_URN", "x": 16, "y": 11},
+        {"id": "PRP_URN", "x": 3, "y": 13}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "S", "target": "R02", "span_tiles": 2, "tiles": [[9, 14], [10, 14]]},
+        {"id": "DOR_PUZZLE_GATE", "direction": "N", "target": "R05", "span_tiles": 2, "tiles": [[9, 0], [10, 0]], "requires_puzzles": ["PZL_R04_BONE_GATE"]}
+      ],
+      "grid": [
+        "#########LL#########",
+        "#..P............P..#",
+        "#....P........P....#",
+        "#..................#",
+        "#......##..##......#",
+        "#..................#",
+        "#..PP..........PP..#",
+        "#.....P......P.....#",
+        "#..................#",
+        "#......##..##......#",
+        "#..................#",
+        "#..P............P..#",
+        "#..................#",
+        "#..P............P..#",
+        "#########DD#########"
+      ]
+    },
+    "R05": {
+      "id": "R05",
+      "name": "Catacomb Gauntlet",
+      "floor": 1,
+      "tileset": "TS_CRYPT_STONE",
+      "width": 20,
+      "height": 15,
+      "viewport_mode": "single_screen",
+      "enemies": [
+        {"id": "ENM_SKELETON", "x": 3, "y": 3, "patrol": [[3, 3], [6, 3]]},
+        {"id": "ENM_SKELETON", "x": 3, "y": 8, "patrol": [[3, 8], [8, 8]]},
+        {"id": "ENM_BONE_ARCHER", "x": 16, "y": 3, "patrol": [[14, 3], [16, 3]]}
+      ],
+      "items": [
+        {"id": "CON_ANCIENT_SHARD", "x": 16, "y": 11, "shard_index": 2, "container": "PRP_CHEST_WOOD"},
+        {"id": "CON_GOLD_COIN", "x": 16, "y": 11, "amount": 15, "container": "PRP_CHEST_WOOD"}
+      ],
+      "props": [
+        {"id": "PRP_CHEST_WOOD", "x": 16, "y": 11},
+        {"id": "PRP_CRATE", "x": 3, "y": 10, "drop": "CON_GOLD_COIN", "amount": 4},
+        {"id": "PRP_CRATE", "x": 3, "y": 11},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 16, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 13},
+        {"id": "PRP_TORCH_SCONCE", "x": 16, "y": 13}
+      ],
+      "traps": [
+        {"id": "TRP_FLOOR_SPIKES", "x": 7, "y": 2},
+        {"id": "TRP_FLOOR_SPIKES", "x": 12, "y": 2},
+        {"id": "TRP_FLOOR_SPIKES", "x": 12, "y": 5},
+        {"id": "TRP_FLOOR_SPIKES", "x": 6, "y": 6},
+        {"id": "TRP_FLOOR_SPIKES", "x": 15, "y": 9}
+      ],
+      "doors": [
+        {"id": "DOR_PUZZLE_GATE", "direction": "S", "target": "R04", "span_tiles": 2, "tiles": [[9, 14], [10, 14]], "requires_puzzles": ["PZL_R04_BONE_GATE"]},
+        {"id": "DOR_WOOD_OPEN", "direction": "E", "target": "R06", "span_tiles": 2, "tiles": [[19, 6], [19, 7]]},
+        {"id": "DOR_IRON_LOCKED", "direction": "N", "target": "R07", "span_tiles": 2, "tiles": [[9, 0], [10, 0]], "requires_items": ["KEY_IRON_CRYPT"]}
+      ],
+      "grid": [
+        "#########LL#########",
+        "#..P............P..#",
+        "#......T....T......#",
+        "#..E............E..#",
+        "#......#....#......#",
+        "#...........T......#",
+        "#.....T............D",
+        "#..................D",
+        "#..E........#......#",
+        "#...........#..T...#",
+        "#..P........#......#",
+        "#..P........#...I..#",
+        "#..................#",
+        "#..P............P..#",
+        "#########LL#########"
+      ]
+    },
+    "R06": {
+      "id": "R06",
+      "name": "Crypt-Keeper's Study",
+      "floor": 1,
+      "tileset": "TS_CRYPT_STONE",
+      "width": 16,
+      "height": 12,
+      "viewport_mode": "centered",
+      "enemies": [
+        {"id": "ENM_SKELETON", "x": 4, "y": 4, "patrol": [[4, 4], [4, 7]]},
+        {"id": "ENM_SKELETON", "x": 11, "y": 4, "patrol": [[11, 4], [11, 7]]}
+      ],
+      "items": [
+        {"id": "KEY_IRON_CRYPT", "x": 6, "y": 2, "container": "PRP_CHEST_ORNATE"},
+        {"id": "REL_HEART_VESSEL", "x": 9, "y": 2, "container": "PRP_CHEST_ORNATE"},
+        {"id": "CON_GOLD_COIN", "x": 12, "y": 8, "amount": 8, "container": "PRP_URN"}
+      ],
+      "props": [
+        {"id": "PRP_CHEST_ORNATE", "x": 6, "y": 2},
+        {"id": "PRP_CHEST_ORNATE", "x": 9, "y": 2},
+        {"id": "PRP_SARCOPHAGUS", "x": 7, "y": 5},
+        {"id": "PRP_CRATE", "x": 3, "y": 8},
+        {"id": "PRP_CRATE", "x": 3, "y": 9},
+        {"id": "PRP_URN", "x": 12, "y": 8},
+        {"id": "PRP_URN", "x": 12, "y": 9},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 12, "y": 1}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "W", "target": "R05", "span_tiles": 2, "tiles": [[0, 5], [0, 6]]}
+      ],
+      "grid": [
+        "################",
+        "#..P........P..#",
+        "#.....I..I.....#",
+        "#..............#",
+        "#...E......E...#",
+        "D......PP......#",
+        "D..............#",
+        "#..............#",
+        "#..P........P..#",
+        "#..P........P..#",
+        "#..............#",
+        "################"
+      ]
+    },
+    "R07": {
+      "id": "R07",
+      "name": "Vestibule Stairwell",
+      "floor": 1,
+      "tileset": "TS_CRYPT_STONE",
+      "width": 14,
+      "height": 11,
+      "viewport_mode": "centered",
+      "enemies": [],
+      "items": [
+        {"id": "CON_GOLD_COIN", "x": 3, "y": 7, "amount": 6, "container": "PRP_URN"}
+      ],
+      "props": [
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 10, "y": 1},
+        {"id": "PRP_URN", "x": 3, "y": 7},
+        {"id": "PRP_URN", "x": 10, "y": 7}
+      ],
+      "traps": [],
+      "stairs": [
+        {"direction": "DOWN", "target": "R08", "span_tiles": 2, "tiles": [[6, 3], [7, 3]]}
+      ],
+      "doors": [
+        {"id": "DOR_IRON_LOCKED", "direction": "S", "target": "R05", "span_tiles": 2, "tiles": [[6, 10], [7, 10]], "requires_items": ["KEY_IRON_CRYPT"]}
+      ],
+      "grid": [
+        "##############",
+        "#..P......P..#",
+        "#............#",
+        "#.....SS.....#",
+        "#............#",
+        "#..#......#..#",
+        "#............#",
+        "#..P......P..#",
+        "#............#",
+        "#............#",
+        "######LL######"
+      ]
+    },
+    "R08": {
+      "id": "R08",
+      "name": "Reliquary Landing",
+      "floor": 2,
+      "tileset": "TS_FLOODED_RELIQUARY",
+      "width": 18,
+      "height": 13,
+      "viewport_mode": "centered",
+      "enemies": [
+        {"id": "ENM_SLIME_OOZE", "x": 6, "y": 5, "patrol": [[5, 5], [7, 5]]},
+        {"id": "ENM_SLIME_OOZE", "x": 11, "y": 5, "patrol": [[10, 5], [12, 5]]}
+      ],
+      "items": [
+        {"id": "CON_ANTIDOTE_HERB", "x": 14, "y": 10, "container": "PRP_URN"},
+        {"id": "CON_GOLD_COIN", "x": 3, "y": 10, "amount": 5, "container": "PRP_CRATE"}
+      ],
+      "props": [
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 14, "y": 1},
+        {"id": "PRP_CRATE", "x": 3, "y": 10},
+        {"id": "PRP_URN", "x": 14, "y": 10}
+      ],
+      "traps": [],
+      "stairs": [
+        {"direction": "UP", "target": "R07", "span_tiles": 2, "tiles": [[8, 2], [9, 2]]}
+      ],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "W", "target": "R09", "span_tiles": 2, "tiles": [[0, 5], [0, 6]]},
+        {"id": "DOR_WOOD_OPEN", "direction": "E", "target": "R10", "span_tiles": 2, "tiles": [[17, 5], [17, 6]]}
+      ],
+      "grid": [
+        "##################",
+        "#..P..........P..#",
+        "#.......SS.......#",
+        "#..~~~~....~~~~..#",
+        "#..~~~~....~~~~..#",
+        "D.....E....E.....D",
+        "D................D",
+        "#..~~~~....~~~~..#",
+        "#..~~~~....~~~~..#",
+        "#................#",
+        "#..P..........P..#",
+        "#................#",
+        "##################"
+      ]
+    },
+    "R09": {
+      "id": "R09",
+      "name": "Sunken Cistern",
+      "floor": 2,
+      "tileset": "TS_FLOODED_RELIQUARY",
+      "width": 20,
+      "height": 15,
+      "viewport_mode": "single_screen",
+      "enemies": [
+        {"id": "ENM_SLIME_OOZE", "x": 5, "y": 5, "patrol": [[4, 5], [7, 5]]},
+        {"id": "ENM_SLIME_OOZE", "x": 9, "y": 11, "patrol": [[8, 11], [11, 11]]},
+        {"id": "ENM_BONE_ARCHER", "x": 14, "y": 5, "patrol": [[13, 5], [15, 5]]}
+      ],
+      "items": [
+        {"id": "CON_ANCIENT_SHARD", "x": 3, "y": 11, "shard_index": 3, "container": "PRP_CHEST_WOOD"},
+        {"id": "CON_GOLD_COIN", "x": 3, "y": 11, "amount": 20, "container": "PRP_CHEST_WOOD"}
+      ],
+      "props": [
+        {"id": "PRP_LEVER_SWITCH", "x": 9, "y": 8, "note": "Extends stone bridge across SW moat to Shard #3"},
+        {"id": "PRP_CHEST_WOOD", "x": 3, "y": 11},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 16, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 16, "y": 13},
+        {"id": "PRP_URN", "x": 16, "y": 11, "drop": "CON_ANTIDOTE_HERB"},
+        {"id": "PRP_URN", "x": 3, "y": 13, "drop": "CON_GOLD_COIN", "amount": 5}
+      ],
+      "traps": [
+        {"id": "TRP_DART_WALL", "x": 3, "y": 4, "fires": "E"},
+        {"id": "TRP_DART_WALL", "x": 16, "y": 4, "fires": "W"}
+      ],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "E", "target": "R08", "span_tiles": 2, "tiles": [[19, 6], [19, 7]]},
+        {"id": "DOR_SECRET_WALL", "direction": "N", "target": "R13", "span_tiles": 2, "tiles": [[9, 0], [10, 0]], "requires_items": ["WPN_CRYPT_LANTERN"]}
+      ],
+      "grid": [
+        "#########DD#########",
+        "#..P............P..#",
+        "#..~~~~~~..~~~~~~..#",
+        "#..~~~~~~..~~~~~~..#",
+        "#..T............T..#",
+        "#....E........E....#",
+        "#..................D",
+        "#..~~~~......~~~~..D",
+        "#..~~~~..P...~~~~..#",
+        "#..~~~~......~~~~..#",
+        "#....~~......~~....#",
+        "#..I.~~..E...~~.P..#",
+        "#....~~......~~....#",
+        "#..P............P..#",
+        "####################"
+      ]
+    },
+    "R10": {
+      "id": "R10",
+      "name": "Torch-Brazier Puzzle Room",
+      "floor": 2,
+      "tileset": "TS_FLOODED_RELIQUARY",
+      "width": 20,
+      "height": 15,
+      "viewport_mode": "single_screen",
+      "puzzles": ["PZL_R10_FOUR_BRAZIERS"],
+      "enemies": [],
+      "items": [
+        {"id": "CON_MANA_FLASK", "x": 3, "y": 13, "container": "PRP_URN"},
+        {"id": "CON_GOLD_COIN", "x": 16, "y": 13, "amount": 6, "container": "PRP_URN"}
+      ],
+      "props": [
+        {"id": "PRP_BRAZIER", "x": 5, "y": 2, "order": 1, "label": "NW"},
+        {"id": "PRP_BRAZIER", "x": 14, "y": 2, "order": 2, "label": "NE"},
+        {"id": "PRP_BRAZIER", "x": 14, "y": 11, "order": 3, "label": "SE"},
+        {"id": "PRP_BRAZIER", "x": 5, "y": 11, "order": 4, "label": "SW"},
+        {"id": "PRP_LORE_TABLET", "x": 9, "y": 7, "note": "Hymn of Four Flames"},
+        {"id": "PRP_URN", "x": 3, "y": 13},
+        {"id": "PRP_URN", "x": 16, "y": 13}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "W", "target": "R08", "span_tiles": 2, "tiles": [[0, 6], [0, 7]]},
+        {"id": "DOR_PUZZLE_GATE", "direction": "N", "target": "R11", "span_tiles": 2, "tiles": [[9, 0], [10, 0]], "requires_puzzles": ["PZL_R10_FOUR_BRAZIERS"]},
+        {"id": "DOR_PUZZLE_GATE", "direction": "E", "target": "R12", "span_tiles": 2, "tiles": [[19, 6], [19, 7]], "requires_puzzles": ["PZL_R10_FOUR_BRAZIERS"]}
+      ],
+      "grid": [
+        "#########LL#########",
+        "#..................#",
+        "#....P........P....#",
+        "#..................#",
+        "#......~~..~~......#",
+        "#......~....~......#",
+        "D..................L",
+        "D........PP........L",
+        "#......~....~......#",
+        "#......~~..~~......#",
+        "#..................#",
+        "#....P........P....#",
+        "#..................#",
+        "#..P............P..#",
+        "####################"
+      ]
+    },
+    "R11": {
+      "id": "R11",
+      "name": "Cursed Treasury",
+      "floor": 2,
+      "tileset": "TS_FLOODED_RELIQUARY",
+      "width": 16,
+      "height": 12,
+      "viewport_mode": "centered",
+      "enemies": [
+        {"id": "ENM_GARGOYLE", "x": 3, "y": 4, "ambush_trigger": "enter_56px_or_chest"},
+        {"id": "ENM_GARGOYLE", "x": 12, "y": 4, "ambush_trigger": "enter_56px_or_chest"}
+      ],
+      "items": [
+        {"id": "WPN_RUNED_LONGSWORD", "x": 5, "y": 2, "container": "PRP_CHEST_ORNATE"},
+        {"id": "CON_MANA_FLASK", "x": 10, "y": 2, "container": "PRP_CHEST_ORNATE"},
+        {"id": "CON_GOLD_COIN", "x": 10, "y": 2, "amount": 20, "container": "PRP_CHEST_ORNATE"}
+      ],
+      "props": [
+        {"id": "PRP_CHEST_ORNATE", "x": 5, "y": 2},
+        {"id": "PRP_CHEST_ORNATE", "x": 10, "y": 2},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 12, "y": 1},
+        {"id": "PRP_URN", "x": 3, "y": 9},
+        {"id": "PRP_URN", "x": 12, "y": 9, "drop": "CON_GOLD_COIN", "amount": 5}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_PUZZLE_GATE", "direction": "S", "target": "R10", "span_tiles": 2, "tiles": [[7, 11], [8, 11]], "requires_puzzles": ["PZL_R10_FOUR_BRAZIERS"]}
+      ],
+      "grid": [
+        "################",
+        "#..P........P..#",
+        "#....I....I....#",
+        "#..............#",
+        "#..E........E..#",
+        "#......##......#",
+        "#..............#",
+        "#..#........#..#",
+        "#..............#",
+        "#..P........P..#",
+        "#..............#",
+        "#######LL#######"
+      ]
+    },
+    "R12": {
+      "id": "R12",
+      "name": "Warden's Barracks",
+      "floor": 2,
+      "tileset": "TS_FLOODED_RELIQUARY",
+      "width": 20,
+      "height": 15,
+      "viewport_mode": "single_screen",
+      "enemies": [
+        {"id": "ENM_WARDEN_KNIGHT", "x": 9, "y": 6, "mini_boss": true, "title": "Sir Vaelor"}
+      ],
+      "drops": [
+        {"id": "KEY_SILVER_RELIQUARY", "from": "ENM_WARDEN_KNIGHT"},
+        {"id": "CON_GOLD_COIN", "amount": 15, "from": "ENM_WARDEN_KNIGHT"}
+      ],
+      "items": [
+        {"id": "CON_HEAL_VIAL", "x": 8, "y": 2, "container": "PRP_CHEST_WOOD"},
+        {"id": "CON_GOLD_COIN", "x": 8, "y": 2, "amount": 15, "container": "PRP_CHEST_WOOD"}
+      ],
+      "props": [
+        {"id": "PRP_CHEST_WOOD", "x": 8, "y": 2},
+        {"id": "PRP_SARCOPHAGUS", "x": 5, "y": 4},
+        {"id": "PRP_SARCOPHAGUS", "x": 13, "y": 4},
+        {"id": "PRP_CRATE", "x": 3, "y": 11, "drop": "CON_ANTIDOTE_HERB"},
+        {"id": "PRP_CRATE", "x": 16, "y": 11},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 16, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 13},
+        {"id": "PRP_TORCH_SCONCE", "x": 16, "y": 13}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_PUZZLE_GATE", "direction": "W", "target": "R10", "span_tiles": 2, "tiles": [[0, 6], [0, 7]], "requires_puzzles": ["PZL_R10_FOUR_BRAZIERS"]},
+        {"id": "DOR_SILVER_LOCKED", "direction": "S", "target": "R14", "span_tiles": 2, "tiles": [[9, 14], [10, 14]], "requires_items": ["KEY_SILVER_RELIQUARY"]}
+      ],
+      "grid": [
+        "####################",
+        "#..P............P..#",
+        "#.......I..........#",
+        "#..................#",
+        "#....PP......PP....#",
+        "#..................#",
+        "L........E.........#",
+        "L..................#",
+        "#..................#",
+        "#....#........#....#",
+        "#..................#",
+        "#..P............P..#",
+        "#..................#",
+        "#..P............P..#",
+        "#########LL#########"
+      ]
+    },
+    "R13": {
+      "id": "R13",
+      "name": "Secret Shadow Vault",
+      "floor": 2,
+      "tileset": "TS_FLOODED_RELIQUARY",
+      "width": 14,
+      "height": 11,
+      "viewport_mode": "centered",
+      "secret_room": true,
+      "enemies": [],
+      "items": [
+        {"id": "REL_SHADOW_CLOAK", "x": 4, "y": 2, "container": "PRP_CHEST_ORNATE"},
+        {"id": "SHD_IRON_BUCKLER", "x": 9, "y": 2, "container": "PRP_CHEST_ORNATE"},
+        {"id": "CON_ANCIENT_SHARD", "x": 6, "y": 4, "shard_index": 4, "container": "PRP_CHEST_WOOD"},
+        {"id": "CON_GOLD_COIN", "x": 6, "y": 4, "amount": 25, "container": "PRP_CHEST_WOOD"}
+      ],
+      "props": [
+        {"id": "PRP_CHEST_ORNATE", "x": 4, "y": 2},
+        {"id": "PRP_CHEST_ORNATE", "x": 9, "y": 2},
+        {"id": "PRP_CHEST_WOOD", "x": 6, "y": 4},
+        {"id": "PRP_BRAZIER", "x": 3, "y": 1},
+        {"id": "PRP_BRAZIER", "x": 10, "y": 1},
+        {"id": "PRP_URN", "x": 3, "y": 8},
+        {"id": "PRP_URN", "x": 10, "y": 8}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_SECRET_WALL", "direction": "S", "target": "R09", "span_tiles": 2, "tiles": [[6, 10], [7, 10]], "requires_items": ["WPN_CRYPT_LANTERN"]}
+      ],
+      "grid": [
+        "##############",
+        "#..P......P..#",
+        "#...I....I...#",
+        "#............#",
+        "#.....I......#",
+        "#............#",
+        "#..#......#..#",
+        "#............#",
+        "#..P......P..#",
+        "#............#",
+        "######DD######"
+      ]
+    },
+    "R14": {
+      "id": "R14",
+      "name": "Reliquary Descent",
+      "floor": 2,
+      "tileset": "TS_FLOODED_RELIQUARY",
+      "width": 14,
+      "height": 11,
+      "viewport_mode": "centered",
+      "enemies": [],
+      "items": [
+        {"id": "CON_ANTIDOTE_HERB", "x": 3, "y": 8, "container": "PRP_URN"},
+        {"id": "CON_GOLD_COIN", "x": 10, "y": 8, "amount": 6, "container": "PRP_URN"}
+      ],
+      "props": [
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 2},
+        {"id": "PRP_TORCH_SCONCE", "x": 10, "y": 2},
+        {"id": "PRP_URN", "x": 3, "y": 8},
+        {"id": "PRP_URN", "x": 10, "y": 8}
+      ],
+      "traps": [],
+      "stairs": [
+        {"direction": "DOWN", "target": "R15", "span_tiles": 2, "tiles": [[6, 6], [7, 6]]}
+      ],
+      "doors": [
+        {"id": "DOR_SILVER_LOCKED", "direction": "N", "target": "R12", "span_tiles": 2, "tiles": [[6, 0], [7, 0]], "requires_items": ["KEY_SILVER_RELIQUARY"]}
+      ],
+      "grid": [
+        "######LL######",
+        "#............#",
+        "#..P......P..#",
+        "#............#",
+        "#..#......#..#",
+        "#............#",
+        "#.....SS.....#",
+        "#............#",
+        "#..P......P..#",
+        "#............#",
+        "##############"
+      ]
+    },
+    "R15": {
+      "id": "R15",
+      "name": "Sanctum Antechamber",
+      "floor": 3,
+      "tileset": "TS_SANCTUM_MARBLE",
+      "width": 18,
+      "height": 13,
+      "viewport_mode": "centered",
+      "enemies": [
+        {"id": "ENM_WRAITH", "x": 5, "y": 3},
+        {"id": "ENM_WRAITH", "x": 12, "y": 3}
+      ],
+      "items": [
+        {"id": "CON_MANA_FLASK", "x": 3, "y": 10, "container": "PRP_URN"},
+        {"id": "CON_GOLD_COIN", "x": 14, "y": 10, "amount": 10, "container": "PRP_URN"}
+      ],
+      "props": [
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 14, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 8},
+        {"id": "PRP_TORCH_SCONCE", "x": 14, "y": 8},
+        {"id": "PRP_URN", "x": 3, "y": 10},
+        {"id": "PRP_URN", "x": 14, "y": 10}
+      ],
+      "traps": [],
+      "stairs": [
+        {"direction": "UP", "target": "R14", "span_tiles": 2, "tiles": [[8, 9], [9, 9]]}
+      ],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "W", "target": "R16", "span_tiles": 2, "tiles": [[0, 5], [0, 6]]},
+        {"id": "DOR_WOOD_OPEN", "direction": "E", "target": "R17", "span_tiles": 2, "tiles": [[17, 5], [17, 6]]},
+        {"id": "DOR_SEAL_GATE", "direction": "N", "target": "R18", "span_tiles": 2, "tiles": [[8, 0], [9, 0]], "requires_items": ["KEY_SANCTUM_SEAL"]}
+      ],
+      "grid": [
+        "########LL########",
+        "#..P..........P..#",
+        "#................#",
+        "#....E......E....#",
+        "#................#",
+        "D...  ......  ...D",
+        "D...  ......  ...D",
+        "#................#",
+        "#..P..........P..#",
+        "#.......SS.......#",
+        "#..P..........P..#",
+        "#................#",
+        "##################"
+      ]
+    },
+    "R16": {
+      "id": "R16",
+      "name": "Ritual Pillar Puzzle",
+      "floor": 3,
+      "tileset": "TS_SANCTUM_MARBLE",
+      "width": 20,
+      "height": 15,
+      "viewport_mode": "single_screen",
+      "puzzles": ["PZL_R16_THREE_SEALS"],
+      "enemies": [],
+      "items": [
+        {"id": "KEY_SANCTUM_SEAL", "x": 9, "y": 2, "container": "PRP_CHEST_ORNATE", "requires_puzzle": "PZL_R16_THREE_SEALS"},
+        {"id": "CON_GOLD_COIN", "x": 16, "y": 11, "amount": 10, "container": "PRP_URN"}
+      ],
+      "props": [
+        {"id": "PRP_CHEST_ORNATE", "x": 9, "y": 2},
+        {"id": "PRP_LEVER_SWITCH", "x": 4, "y": 5, "order": 1, "label": "Ash"},
+        {"id": "PRP_LEVER_SWITCH", "x": 9, "y": 5, "order": 2, "label": "Crown"},
+        {"id": "PRP_LEVER_SWITCH", "x": 14, "y": 5, "order": 3, "label": "Vigil"},
+        {"id": "PRP_LORE_TABLET", "x": 9, "y": 7, "note": "Canticle of the Three Seals"},
+        {"id": "PRP_BRAZIER", "x": 3, "y": 1},
+        {"id": "PRP_BRAZIER", "x": 16, "y": 1},
+        {"id": "PRP_BRAZIER", "x": 3, "y": 11},
+        {"id": "PRP_URN", "x": 16, "y": 11},
+        {"id": "PRP_URN", "x": 3, "y": 13},
+        {"id": "PRP_BRAZIER", "x": 16, "y": 13}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "E", "target": "R15", "span_tiles": 2, "tiles": [[19, 6], [19, 7]]}
+      ],
+      "grid": [
+        "####################",
+        "#..P............P..#",
+        "#........I.........#",
+        "#..................#",
+        "#..................#",
+        "#...P....P....P....#",
+        "#..................D",
+        "#........PP........D",
+        "#..................#",
+        "#...#....#....#....#",
+        "#..................#",
+        "#..P............P..#",
+        "#..................#",
+        "#..P............P..#",
+        "####################"
+      ]
+    },
+    "R17": {
+      "id": "R17",
+      "name": "Ash Gallery",
+      "floor": 3,
+      "tileset": "TS_SANCTUM_MARBLE",
+      "width": 20,
+      "height": 15,
+      "viewport_mode": "single_screen",
+      "enemies": [
+        {"id": "ENM_WRAITH", "x": 4, "y": 6},
+        {"id": "ENM_WRAITH", "x": 15, "y": 6},
+        {"id": "ENM_GARGOYLE", "x": 9, "y": 5, "ambush_trigger": "enter_56px"}
+      ],
+      "items": [
+        {"id": "ARM_WARDEN_PLATE", "x": 6, "y": 2, "container": "PRP_CHEST_ORNATE"},
+        {"id": "REL_EMBER_RING", "x": 13, "y": 2, "container": "PRP_CHEST_ORNATE"},
+        {"id": "CON_ANTIDOTE_HERB", "x": 3, "y": 12, "container": "PRP_URN"},
+        {"id": "CON_GOLD_COIN", "x": 16, "y": 12, "amount": 20, "container": "PRP_URN"}
+      ],
+      "props": [
+        {"id": "PRP_CHEST_ORNATE", "x": 6, "y": 2},
+        {"id": "PRP_CHEST_ORNATE", "x": 13, "y": 2},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 16, "y": 1},
+        {"id": "PRP_URN", "x": 3, "y": 12},
+        {"id": "PRP_URN", "x": 16, "y": 12}
+      ],
+      "traps": [
+        {"id": "TRP_POISON_VENT", "x": 5, "y": 4},
+        {"id": "TRP_POISON_VENT", "x": 14, "y": 4},
+        {"id": "TRP_POISON_VENT", "x": 5, "y": 10},
+        {"id": "TRP_POISON_VENT", "x": 14, "y": 10}
+      ],
+      "doors": [
+        {"id": "DOR_WOOD_OPEN", "direction": "W", "target": "R15", "span_tiles": 2, "tiles": [[0, 6], [0, 7]]}
+      ],
+      "grid": [
+        "####################",
+        "#..P............P..#",
+        "#.....I......I.....#",
+        "#..................#",
+        "#....T........T....#",
+        "#........E.........#",
+        "D...E..........E...#",
+        "D..................#",
+        "#....#........#....#",
+        "#..................#",
+        "#....T........T....#",
+        "#..................#",
+        "#..P............P..#",
+        "#..................#",
+        "####################"
+      ]
+    },
+    "R18": {
+      "id": "R18",
+      "name": "Pre-Boss Sanctuary",
+      "floor": 3,
+      "tileset": "TS_SANCTUM_MARBLE",
+      "width": 18,
+      "height": 14,
+      "viewport_mode": "centered",
+      "enemies": [],
+      "items": [
+        {"id": "KEY_BOSS_CROWN", "x": 8, "y": 2, "container": "PRP_CHEST_ORNATE"}
+      ],
+      "props": [
+        {"id": "PRP_CHEST_ORNATE", "x": 8, "y": 2},
+        {"id": "PRP_LORE_TABLET", "x": 8, "y": 4, "note": "Malakor's Confession"},
+        {"id": "PRP_SHRINE_HEAL", "x": 8, "y": 6, "checkpoint": true},
+        {"id": "PRP_BRAZIER", "x": 3, "y": 1},
+        {"id": "PRP_BRAZIER", "x": 14, "y": 1},
+        {"id": "PRP_URN", "x": 3, "y": 10, "drop": "CON_GOLD_COIN", "amount": 5},
+        {"id": "PRP_URN", "x": 14, "y": 10}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_SEAL_GATE", "direction": "S", "target": "R15", "span_tiles": 2, "tiles": [[8, 13], [9, 13]], "requires_items": ["KEY_SANCTUM_SEAL"]},
+        {"id": "DOR_SECRET_WALL", "direction": "E", "target": "R19", "span_tiles": 2, "tiles": [[17, 6], [17, 7]], "requires_items": ["WPN_CRYPT_LANTERN"]},
+        {"id": "DOR_BOSS_GATE", "direction": "N", "target": "R20", "span_tiles": 2, "tiles": [[8, 0], [9, 0]], "requires_items": ["KEY_BOSS_CROWN"]}
+      ],
+      "grid": [
+        "########LL########",
+        "#..P..........P..#",
+        "#.......I........#",
+        "#................#",
+        "#.......PP.......#",
+        "#................#",
+        "#.......PP.......D",
+        "#.......PP.......D",
+        "#................#",
+        "#..#..........#..#",
+        "#..P..........P..#",
+        "#................#",
+        "#................#",
+        "########LL########"
+      ]
+    },
+    "R19": {
+      "id": "R19",
+      "name": "High Crypt Overlook",
+      "floor": 3,
+      "tileset": "TS_SANCTUM_MARBLE",
+      "width": 18,
+      "height": 13,
+      "viewport_mode": "centered",
+      "optional": true,
+      "enemies": [
+        {"id": "ENM_SKELETON", "x": 4, "y": 4, "variant": "elite", "hp": 8},
+        {"id": "ENM_SKELETON", "x": 13, "y": 4, "variant": "elite", "hp": 8},
+        {"id": "ENM_SKELETON", "x": 8, "y": 5, "variant": "elite", "hp": 8}
+      ],
+      "items": [
+        {"id": "CON_HEAL_VIAL", "x": 4, "y": 2, "container": "PRP_CHEST_WOOD"},
+        {"id": "CON_ANCIENT_SHARD", "x": 8, "y": 2, "shard_index": 5, "container": "PRP_CHEST_ORNATE"},
+        {"id": "CON_MANA_FLASK", "x": 13, "y": 2, "container": "PRP_CHEST_WOOD"},
+        {"id": "CON_GOLD_COIN", "x": 13, "y": 2, "amount": 25, "container": "PRP_CHEST_WOOD"}
+      ],
+      "props": [
+        {"id": "PRP_CHEST_WOOD", "x": 4, "y": 2},
+        {"id": "PRP_CHEST_ORNATE", "x": 8, "y": 2},
+        {"id": "PRP_CHEST_WOOD", "x": 13, "y": 2},
+        {"id": "PRP_SARCOPHAGUS", "x": 5, "y": 7},
+        {"id": "PRP_SARCOPHAGUS", "x": 11, "y": 7},
+        {"id": "PRP_TORCH_SCONCE", "x": 3, "y": 1},
+        {"id": "PRP_TORCH_SCONCE", "x": 14, "y": 1},
+        {"id": "PRP_URN", "x": 3, "y": 9},
+        {"id": "PRP_URN", "x": 14, "y": 9}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_SECRET_WALL", "direction": "W", "target": "R18", "span_tiles": 2, "tiles": [[0, 5], [0, 6]], "requires_items": ["WPN_CRYPT_LANTERN"]}
+      ],
+      "grid": [
+        "##################",
+        "#..P..........P..#",
+        "#...I...I....I...#",
+        "#................#",
+        "#...E........E...#",
+        "D.......E........#",
+        "D................#",
+        "#....PP....PP....#",
+        "#................#",
+        "#..P..........P..#",
+        "#................#",
+        "#................#",
+        "##################"
+      ]
+    },
+    "R20": {
+      "id": "R20",
+      "name": "The Forgotten King's Sanctum",
+      "floor": 3,
+      "tileset": "TS_SANCTUM_MARBLE",
+      "width": 28,
+      "height": 22,
+      "viewport_mode": "scrolling_camera",
+      "camera_bounds_px": {"x_min": 0, "x_max": 448, "y_min": -24, "y_max": 352},
+      "spawn_point": {"x": 13.5, "y": 19.0},
+      "bosses": [
+        {"id": "BOSS_FORGOTTEN_KING", "x": 13, "y": 6, "hp": 60, "phases": 3}
+      ],
+      "enemies": [
+        {"id": "ENM_SKELETON", "x": 3, "y": 10, "spawn_trigger": "phase_2_summon"},
+        {"id": "ENM_SKELETON", "x": 24, "y": 10, "spawn_trigger": "phase_2_summon"}
+      ],
+      "items": [],
+      "props": [
+        {"id": "PRP_LORE_TABLET", "x": 13, "y": 2, "note": "Sanctum Ascension Altar (post-victory trigger)"},
+        {"id": "PRP_BRAZIER", "x": 3, "y": 3, "ignite_phase": 2},
+        {"id": "PRP_BRAZIER", "x": 24, "y": 3, "ignite_phase": 2},
+        {"id": "PRP_BRAZIER", "x": 3, "y": 18, "ignite_phase": 2},
+        {"id": "PRP_BRAZIER", "x": 24, "y": 18, "ignite_phase": 2},
+        {"id": "PRP_SARCOPHAGUS", "x": 2, "y": 10},
+        {"id": "PRP_SARCOPHAGUS", "x": 25, "y": 10}
+      ],
+      "traps": [],
+      "doors": [
+        {"id": "DOR_BOSS_GATE", "direction": "S", "target": "R18", "span_tiles": 2, "tiles": [[13, 21], [14, 21]], "requires_items": ["KEY_BOSS_CROWN"], "locks_during_boss": true}
+      ],
+      "grid": [
+        "############################",
+        "#..........................#",
+        "#...........PPPP...........#",
+        "#..P....................P..#",
+        "#..........................#",
+        "#..........................#",
+        "#............E.............#",
+        "#.....##............##.....#",
+        "#.....##............##.....#",
+        "#..........................#",
+        "#.PE....................EP.#",
+        "#.P......................P.#",
+        "#..........................#",
+        "#..........................#",
+        "#.....##............##.....#",
+        "#.....##............##.....#",
+        "#..........................#",
+        "#..........................#",
+        "#..P....................P..#",
+        "#..........................#",
+        "#..........................#",
+        "#############LL#############"
+      ]
+    }
+  }
+}

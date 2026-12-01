@@ -21,7 +21,7 @@ This document defines **how the game feels minute-to-minute** in the player's ha
 ### Combat "Juice" & Crispness Rules
 - **Hitstop**: Every landed player slash or boss hit freezes entity animation for `0.04s` (`2–3 frames` at 60 FPS) with `VFX_HIT_SPARK` so steel feels solid.
 - **Knockback & Invulnerability**: When `PLR_HERO` takes damage, a `0.75s` flicker grace window prevents multi-hit instant deaths, paired with a gentle `12 px` knockback away from the strike.
-- **2-Tile Doorway Clearance**: Because `PLR_HERO` has a `12 x 12 px` physics collider inside a `24 x 24 px` sprite and every doorway (`DOR_*`) is `32 px` (`2 tiles`) wide, moving between rooms never snags on doorposts.
+- **2-Tile Doorway Clearance**: Because `PLR_HERO` has a `12 x 12 px` foot collider (centered inside the `16 x 16 px` floor footprint within its `24 x 24 px` sprite) and every doorway (`DOR_*`) is `32 px` (`2 tiles`) wide, moving between rooms never snags on doorposts.
 
 ---
 
@@ -53,7 +53,7 @@ This document defines **how the game feels minute-to-minute** in the player's ha
   - `REL_EMBER_RING` Ember Bolt: **20 MP** (`160 px/s` piercing fire bolt, deals `5` Fire Damage).
 
 ### Status Effects
-- **Toxin / Crypt Poison** (from `ENM_SLIME_OOZE` contact or `TRP_POISON_VENT`): Deals **1 HP** damage every `2.5s` (up to `3` ticks = `3 HP` total, cannot reduce player below `1 HP` directly unless already at `1 HP`? Better: stops at `1 HP` for Slime Toxin, lethal only from `TRP_POISON_VENT` if ignored, or curable anytime with `CON_ANTIDOTE_HERB` or `PRP_SHRINE_HEAL`). Let's make `CON_ANTIDOTE_HERB` immediately cure poison AND grant **15s Poison Immunity**, making it super tactical before `R17`!
+- **Toxin (`ENM_SLIME_OOZE`) & Crypt Poison (`TRP_POISON_VENT`)**: Both deal **1 HP** damage every **`2.5s`** for **`3` ticks** (`3 HP` total over `7.5s`), stopping at `1 HP` (non-lethal if `PLR_HERO` is above `1 HP`). `ARM_WARDEN_PLATE` reduces the effect to **`1` tick (`1 HP` total)**, while `CON_ANTIDOTE_HERB` (or `PRP_SHRINE_HEAL`) cures poison immediately and grants **15s Poison Immunity**.
 
 ---
 
@@ -93,4 +93,4 @@ This document defines **how the game feels minute-to-minute** in the player's ha
 | :--- | :--- | :--- |
 | **`TRP_FLOOR_SPIKES`** (`R05`) | Cycles predictably: `1.5s` retracted -> `0.5s` metal rattle/tip-peek warning -> `1.2s` extended (`SFX_TRAP_TRIGGER`). | **2 HP** on contact. Walk past during retracted phase, or Dodge Roll cleanly over active spikes with `REL_SHADOW_CLOAK`. |
 | **`TRP_DART_WALL`** (`R09`) | Fires bone darts across corridors every `2.2s` (or when floor line is crossed), preceded by a `0.40s` glowing pinhole flash. | **2 HP** (`140 px/s` dart). Can be blocked by `SHD_IRON_BUCKLER` or timed between volleys. |
-| **`TRP_POISON_VENT`** (`R17`) | Floor grate emits green vapor puffs: `1.8s` dormant -> `0.6s` bubbling hiss warning -> `1.5s` toxic cloud (`24 px` radius). | **1 HP** initial + **Crypt Poison** (`1 HP` every `2s` for `6s`). Countered by `CON_ANTIDOTE_HERB`, `ARM_WARDEN_PLATE` (halves poison duration), or rolling clear. |
+| **`TRP_POISON_VENT`** (`R17`) | Floor grate emits green vapor puffs: `1.8s` dormant -> `0.6s` bubbling hiss warning -> `1.5s` toxic cloud (`24 px` radius). | **1 HP** initial + **Crypt Poison** (`1 HP` every `2.5s` for `3` ticks = `3 HP` total, non-lethal stopping at `1 HP`). Countered by `CON_ANTIDOTE_HERB` or `ARM_WARDEN_PLATE` (reduces to `1` tick / `1 HP`). |
