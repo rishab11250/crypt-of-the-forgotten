@@ -1,0 +1,544 @@
+[gd_scene load_steps=28 format=3]
+
+[ext_resource type="TileSet" path="res://resources/tilesets/TS_FLOODED_RELIQUARY.tres" id="1_tileset"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/PLR_HERO.tres" id="2_plr_anim"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/ENM_SLIME_OOZE.tres" id="3_slime_anim"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/ENM_BONE_ARCHER.tres" id="4_archer_anim"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/PRP_TORCH_SCONCE.tres" id="5_torch_anim"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/TRP_DART_WALL.tres" id="6_dart_anim"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/VFX_TORCH_FLAME.tres" id="7_flame_vfx"]
+[ext_resource type="Texture2D" path="res://assets/props/DOR_WOOD_OPEN.png" id="8_dor_wood"]
+[ext_resource type="Texture2D" path="res://assets/props/DOR_SECRET_WALL.png" id="9_dor_secret"]
+[ext_resource type="Texture2D" path="res://assets/props/PRP_LEVER_SWITCH.png" id="10_lever"]
+[ext_resource type="Texture2D" path="res://assets/props/PRP_CHEST_WOOD.png" id="11_chest"]
+[ext_resource type="Texture2D" path="res://assets/props/PRP_URN.png" id="12_urn"]
+[ext_resource type="Texture2D" path="res://assets/ui/UI_HUD_HEART.png" id="13_heart"]
+[ext_resource type="Texture2D" path="res://assets/ui/UI_HUD_MANA.png" id="14_mana"]
+[ext_resource type="Texture2D" path="res://assets/ui/UI_INVENTORY_SLOT.png" id="15_slot"]
+[ext_resource type="Texture2D" path="res://assets/items/WPN_RUSTED_BLADE.png" id="16_blade"]
+[ext_resource type="Texture2D" path="res://assets/items/WPN_CRYPT_LANTERN.png" id="17_lantern"]
+[ext_resource type="Texture2D" path="res://assets/ui/UI_FONT_BITMAP.png" id="18_font"]
+[ext_resource type="AudioStream" path="res://assets/audio/bgm/BGM_FLOOR2_RELIQUARY.ogg" id="19_bgm"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/AMB_CRYPT_DRIP.ogg" id="20_amb"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_12x12"]
+size = Vector2(12, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_12x10"]
+size = Vector2(12, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_16x32"]
+size = Vector2(16, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_32x16"]
+size = Vector2(32, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_16x16"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_16x14"]
+size = Vector2(16, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_14x14"]
+size = Vector2(14, 14)
+
+[node name="R09_SunkenCistern" type="Node2D"]
+
+[node name="WorldRoot" type="Node2D" parent="."]
+
+[node name="ActiveRoom" type="Node2D" parent="WorldRoot"]
+
+[node name="GroundLayer" type="TileMapLayer" parent="WorldRoot/ActiveRoom"]
+z_index = 0
+tile_map_data = PackedByteArray(0, 0, 9, 0, 0, 0, 0, 0, 3, 0, 5, 0, 0, 0, 10, 0, 0, 0, 0, 0, 6, 0, 4, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 4, 0, 0, 0, 2, 0, 1, 0, 0, 0, 3, 0, 5, 0, 0, 0, 3, 0, 1, 0, 0, 0, 6, 0, 4, 0, 0, 0, 4, 0, 1, 0, 0, 0, 1, 0, 5, 0, 0, 0, 5, 0, 1, 0, 0, 0, 4, 0, 4, 0, 0, 0, 6, 0, 1, 0, 0, 0, 7, 0, 5, 0, 0, 0, 7, 0, 1, 0, 0, 0, 2, 0, 4, 0, 0, 0, 8, 0, 1, 0, 0, 0, 5, 0, 5, 0, 0, 0, 9, 0, 1, 0, 0, 0, 0, 0, 4, 0, 0, 0, 10, 0, 1, 0, 0, 0, 3, 0, 5, 0, 0, 0, 11, 0, 1, 0, 0, 0, 6, 0, 4, 0, 0, 0, 12, 0, 1, 0, 0, 0, 1, 0, 5, 0, 0, 0, 13, 0, 1, 0, 0, 0, 4, 0, 4, 0, 0, 0, 14, 0, 1, 0, 0, 0, 7, 0, 5, 0, 0, 0, 15, 0, 1, 0, 0, 0, 2, 0, 4, 0, 0, 0, 16, 0, 1, 0, 0, 0, 5, 0, 5, 0, 0, 0, 17, 0, 1, 0, 0, 0, 0, 0, 4, 0, 0, 0, 18, 0, 1, 0, 0, 0, 3, 0, 5, 0, 0, 0, 1, 0, 2, 0, 0, 0, 5, 0, 5, 0, 0, 0, 2, 0, 2, 0, 0, 0, 0, 0, 4, 0, 0, 0, 3, 0, 2, 0, 0, 0, 0, 0, 8, 0, 0, 0, 4, 0, 2, 0, 0, 0, 3, 0, 8, 0, 0, 0, 5, 0, 2, 0, 0, 0, 4, 0, 8, 0, 0, 0, 6, 0, 2, 0, 0, 0, 2, 0, 8, 0, 0, 0, 7, 0, 2, 0, 0, 0, 3, 0, 8, 0, 0, 0, 8, 0, 2, 0, 0, 0, 4, 0, 8, 0, 0, 0, 9, 0, 2, 0, 0, 0, 5, 0, 5, 0, 0, 0, 10, 0, 2, 0, 0, 0, 0, 0, 4, 0, 0, 0, 11, 0, 2, 0, 0, 0, 0, 0, 8, 0, 0, 0, 12, 0, 2, 0, 0, 0, 2, 0, 8, 0, 0, 0, 13, 0, 2, 0, 0, 0, 3, 0, 8, 0, 0, 0, 14, 0, 2, 0, 0, 0, 4, 0, 8, 0, 0, 0, 15, 0, 2, 0, 0, 0, 2, 0, 8, 0, 0, 0, 16, 0, 2, 0, 0, 0, 3, 0, 8, 0, 0, 0, 17, 0, 2, 0, 0, 0, 5, 0, 5, 0, 0, 0, 18, 0, 2, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 0, 3, 0, 0, 0, 2, 0, 4, 0, 0, 0, 2, 0, 3, 0, 0, 0, 5, 0, 5, 0, 0, 0, 3, 0, 3, 0, 0, 0, 1, 0, 9, 0, 0, 0, 4, 0, 3, 0, 0, 0, 6, 0, 9, 0, 0, 0, 5, 0, 3, 0, 0, 0, 3, 0, 9, 0, 0, 0, 6, 0, 3, 0, 0, 0, 4, 0, 9, 0, 0, 0, 7, 0, 3, 0, 0, 0, 5, 0, 9, 0, 0, 0, 8, 0, 3, 0, 0, 0, 6, 0, 9, 0, 0, 0, 9, 0, 3, 0, 0, 0, 2, 0, 4, 0, 0, 0, 10, 0, 3, 0, 0, 0, 5, 0, 5, 0, 0, 0, 11, 0, 3, 0, 0, 0, 1, 0, 9, 0, 0, 0, 12, 0, 3, 0, 0, 0, 6, 0, 9, 0, 0, 0, 13, 0, 3, 0, 0, 0, 3, 0, 9, 0, 0, 0, 14, 0, 3, 0, 0, 0, 4, 0, 9, 0, 0, 0, 15, 0, 3, 0, 0, 0, 5, 0, 9, 0, 0, 0, 16, 0, 3, 0, 0, 0, 6, 0, 9, 0, 0, 0, 17, 0, 3, 0, 0, 0, 2, 0, 4, 0, 0, 0, 18, 0, 3, 0, 0, 0, 5, 0, 5, 0, 0, 0, 1, 0, 4, 0, 0, 0, 7, 0, 5, 0, 0, 0, 2, 0, 4, 0, 0, 0, 2, 0, 4, 0, 0, 0, 3, 0, 4, 0, 0, 0, 5, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 0, 0, 4, 0, 0, 0, 5, 0, 4, 0, 0, 0, 3, 0, 5, 0, 0, 0, 6, 0, 4, 0, 0, 0, 6, 0, 4, 0, 0, 0, 7, 0, 4, 0, 0, 0, 1, 0, 5, 0, 0, 0, 8, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 9, 0, 4, 0, 0, 0, 7, 0, 5, 0, 0, 0, 10, 0, 4, 0, 0, 0, 2, 0, 4, 0, 0, 0, 11, 0, 4, 0, 0, 0, 5, 0, 5, 0, 0, 0, 12, 0, 4, 0, 0, 0, 0, 0, 4, 0, 0, 0, 13, 0, 4, 0, 0, 0, 3, 0, 5, 0, 0, 0, 14, 0, 4, 0, 0, 0, 6, 0, 4, 0, 0, 0, 15, 0, 4, 0, 0, 0, 1, 0, 5, 0, 0, 0, 16, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 17, 0, 4, 0, 0, 0, 7, 0, 5, 0, 0, 0, 18, 0, 4, 0, 0, 0, 2, 0, 4, 0, 0, 0, 1, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 2, 0, 5, 0, 0, 0, 7, 0, 5, 0, 0, 0, 3, 0, 5, 0, 0, 0, 2, 0, 4, 0, 0, 0, 4, 0, 5, 0, 0, 0, 5, 0, 5, 0, 0, 0, 5, 0, 5, 0, 0, 0, 0, 0, 4, 0, 0, 0, 6, 0, 5, 0, 0, 0, 3, 0, 5, 0, 0, 0, 7, 0, 5, 0, 0, 0, 6, 0, 4, 0, 0, 0, 8, 0, 5, 0, 0, 0, 1, 0, 5, 0, 0, 0, 9, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 10, 0, 5, 0, 0, 0, 7, 0, 5, 0, 0, 0, 11, 0, 5, 0, 0, 0, 2, 0, 4, 0, 0, 0, 12, 0, 5, 0, 0, 0, 5, 0, 5, 0, 0, 0, 13, 0, 5, 0, 0, 0, 0, 0, 4, 0, 0, 0, 14, 0, 5, 0, 0, 0, 3, 0, 5, 0, 0, 0, 15, 0, 5, 0, 0, 0, 6, 0, 4, 0, 0, 0, 16, 0, 5, 0, 0, 0, 1, 0, 5, 0, 0, 0, 17, 0, 5, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 5, 0, 0, 0, 7, 0, 5, 0, 0, 0, 1, 0, 6, 0, 0, 0, 1, 0, 5, 0, 0, 0, 2, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 3, 0, 6, 0, 0, 0, 7, 0, 5, 0, 0, 0, 4, 0, 6, 0, 0, 0, 2, 0, 4, 0, 0, 0, 5, 0, 6, 0, 0, 0, 5, 0, 5, 0, 0, 0, 6, 0, 6, 0, 0, 0, 0, 0, 4, 0, 0, 0, 7, 0, 6, 0, 0, 0, 3, 0, 5, 0, 0, 0, 8, 0, 6, 0, 0, 0, 6, 0, 4, 0, 0, 0, 9, 0, 6, 0, 0, 0, 1, 0, 5, 0, 0, 0, 10, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 11, 0, 6, 0, 0, 0, 7, 0, 5, 0, 0, 0, 12, 0, 6, 0, 0, 0, 2, 0, 4, 0, 0, 0, 13, 0, 6, 0, 0, 0, 5, 0, 5, 0, 0, 0, 14, 0, 6, 0, 0, 0, 0, 0, 4, 0, 0, 0, 15, 0, 6, 0, 0, 0, 3, 0, 5, 0, 0, 0, 16, 0, 6, 0, 0, 0, 6, 0, 4, 0, 0, 0, 17, 0, 6, 0, 0, 0, 1, 0, 5, 0, 0, 0, 18, 0, 6, 0, 0, 0, 4, 0, 4, 0, 0, 0, 19, 0, 6, 0, 0, 0, 7, 0, 5, 0, 0, 0, 1, 0, 7, 0, 0, 0, 6, 0, 4, 0, 0, 0, 2, 0, 7, 0, 0, 0, 1, 0, 5, 0, 0, 0, 3, 0, 7, 0, 0, 0, 0, 0, 8, 0, 0, 0, 4, 0, 7, 0, 0, 0, 3, 0, 8, 0, 0, 0, 5, 0, 7, 0, 0, 0, 4, 0, 8, 0, 0, 0, 6, 0, 7, 0, 0, 0, 2, 0, 8, 0, 0, 0, 7, 0, 7, 0, 0, 0, 0, 0, 4, 0, 0, 0, 8, 0, 7, 0, 0, 0, 3, 0, 5, 0, 0, 0, 9, 0, 7, 0, 0, 0, 6, 0, 4, 0, 0, 0, 10, 0, 7, 0, 0, 0, 1, 0, 5, 0, 0, 0, 11, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 12, 0, 7, 0, 0, 0, 7, 0, 5, 0, 0, 0, 13, 0, 7, 0, 0, 0, 0, 0, 8, 0, 0, 0, 14, 0, 7, 0, 0, 0, 4, 0, 8, 0, 0, 0, 15, 0, 7, 0, 0, 0, 2, 0, 8, 0, 0, 0, 16, 0, 7, 0, 0, 0, 3, 0, 8, 0, 0, 0, 17, 0, 7, 0, 0, 0, 6, 0, 4, 0, 0, 0, 18, 0, 7, 0, 0, 0, 1, 0, 5, 0, 0, 0, 19, 0, 7, 0, 0, 0, 4, 0, 4, 0, 0, 0, 1, 0, 8, 0, 0, 0, 3, 0, 5, 0, 0, 0, 2, 0, 8, 0, 0, 0, 6, 0, 4, 0, 0, 0, 3, 0, 8, 0, 0, 0, 1, 0, 9, 0, 0, 0, 4, 0, 8, 0, 0, 0, 3, 0, 9, 0, 0, 0, 5, 0, 8, 0, 0, 0, 4, 0, 9, 0, 0, 0, 6, 0, 8, 0, 0, 0, 5, 0, 9, 0, 0, 0, 7, 0, 8, 0, 0, 0, 5, 0, 5, 0, 0, 0, 8, 0, 8, 0, 0, 0, 0, 0, 4, 0, 0, 0, 9, 0, 8, 0, 0, 0, 3, 0, 5, 0, 0, 0, 10, 0, 8, 0, 0, 0, 6, 0, 4, 0, 0, 0, 11, 0, 8, 0, 0, 0, 1, 0, 5, 0, 0, 0, 12, 0, 8, 0, 0, 0, 4, 0, 4, 0, 0, 0, 13, 0, 8, 0, 0, 0, 1, 0, 9, 0, 0, 0, 14, 0, 8, 0, 0, 0, 5, 0, 9, 0, 0, 0, 15, 0, 8, 0, 0, 0, 6, 0, 9, 0, 0, 0, 16, 0, 8, 0, 0, 0, 3, 0, 9, 0, 0, 0, 17, 0, 8, 0, 0, 0, 3, 0, 5, 0, 0, 0, 18, 0, 8, 0, 0, 0, 6, 0, 4, 0, 0, 0, 1, 0, 9, 0, 0, 0, 0, 0, 8, 0, 0, 0, 2, 0, 9, 0, 0, 0, 2, 0, 8, 0, 0, 0, 3, 0, 9, 0, 0, 0, 1, 0, 9, 0, 0, 0, 4, 0, 9, 0, 0, 0, 4, 0, 9, 0, 0, 0, 5, 0, 9, 0, 0, 0, 5, 0, 9, 0, 0, 0, 6, 0, 9, 0, 0, 0, 6, 0, 9, 0, 0, 0, 7, 0, 9, 0, 0, 0, 2, 0, 4, 0, 0, 0, 8, 0, 9, 0, 0, 0, 5, 0, 5, 0, 0, 0, 9, 0, 9, 0, 0, 0, 0, 0, 4, 0, 0, 0, 10, 0, 9, 0, 0, 0, 3, 0, 5, 0, 0, 0, 11, 0, 9, 0, 0, 0, 6, 0, 4, 0, 0, 0, 12, 0, 9, 0, 0, 0, 1, 0, 5, 0, 0, 0, 13, 0, 9, 0, 0, 0, 1, 0, 9, 0, 0, 0, 14, 0, 9, 0, 0, 0, 6, 0, 9, 0, 0, 0, 15, 0, 9, 0, 0, 0, 3, 0, 9, 0, 0, 0, 16, 0, 9, 0, 0, 0, 4, 0, 9, 0, 0, 0, 17, 0, 9, 0, 0, 0, 0, 0, 4, 0, 0, 0, 18, 0, 9, 0, 0, 0, 3, 0, 5, 0, 0, 0, 1, 0, 10, 0, 0, 0, 5, 0, 5, 0, 0, 0, 2, 0, 10, 0, 0, 0, 0, 0, 4, 0, 0, 0, 3, 0, 10, 0, 0, 0, 3, 0, 5, 0, 0, 0, 4, 0, 10, 0, 0, 0, 6, 0, 4, 0, 0, 0, 5, 0, 10, 0, 0, 0, 1, 0, 9, 0, 0, 0, 6, 0, 10, 0, 0, 0, 3, 0, 9, 0, 0, 0, 7, 0, 10, 0, 0, 0, 7, 0, 5, 0, 0, 0, 8, 0, 10, 0, 0, 0, 2, 0, 4, 0, 0, 0, 9, 0, 10, 0, 0, 0, 5, 0, 5, 0, 0, 0, 10, 0, 10, 0, 0, 0, 0, 0, 4, 0, 0, 0, 11, 0, 10, 0, 0, 0, 3, 0, 5, 0, 0, 0, 12, 0, 10, 0, 0, 0, 6, 0, 4, 0, 0, 0, 13, 0, 10, 0, 0, 0, 1, 0, 9, 0, 0, 0, 14, 0, 10, 0, 0, 0, 3, 0, 9, 0, 0, 0, 15, 0, 10, 0, 0, 0, 7, 0, 5, 0, 0, 0, 16, 0, 10, 0, 0, 0, 2, 0, 4, 0, 0, 0, 17, 0, 10, 0, 0, 0, 5, 0, 5, 0, 0, 0, 18, 0, 10, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 0, 11, 0, 0, 0, 2, 0, 4, 0, 0, 0, 2, 0, 11, 0, 0, 0, 5, 0, 5, 0, 0, 0, 3, 0, 11, 0, 0, 0, 0, 0, 4, 0, 0, 0, 4, 0, 11, 0, 0, 0, 3, 0, 5, 0, 0, 0, 5, 0, 11, 0, 0, 0, 1, 0, 9, 0, 0, 0, 6, 0, 11, 0, 0, 0, 4, 0, 9, 0, 0, 0, 7, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 8, 0, 11, 0, 0, 0, 7, 0, 5, 0, 0, 0, 9, 0, 11, 0, 0, 0, 2, 0, 4, 0, 0, 0, 10, 0, 11, 0, 0, 0, 5, 0, 5, 0, 0, 0, 11, 0, 11, 0, 0, 0, 0, 0, 4, 0, 0, 0, 12, 0, 11, 0, 0, 0, 3, 0, 5, 0, 0, 0, 13, 0, 11, 0, 0, 0, 1, 0, 9, 0, 0, 0, 14, 0, 11, 0, 0, 0, 4, 0, 9, 0, 0, 0, 15, 0, 11, 0, 0, 0, 4, 0, 4, 0, 0, 0, 16, 0, 11, 0, 0, 0, 7, 0, 5, 0, 0, 0, 17, 0, 11, 0, 0, 0, 2, 0, 4, 0, 0, 0, 18, 0, 11, 0, 0, 0, 5, 0, 5, 0, 0, 0, 1, 0, 12, 0, 0, 0, 7, 0, 5, 0, 0, 0, 2, 0, 12, 0, 0, 0, 2, 0, 4, 0, 0, 0, 3, 0, 12, 0, 0, 0, 5, 0, 5, 0, 0, 0, 4, 0, 12, 0, 0, 0, 0, 0, 4, 0, 0, 0, 5, 0, 12, 0, 0, 0, 1, 0, 9, 0, 0, 0, 6, 0, 12, 0, 0, 0, 5, 0, 9, 0, 0, 0, 7, 0, 12, 0, 0, 0, 1, 0, 5, 0, 0, 0, 8, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 9, 0, 12, 0, 0, 0, 7, 0, 5, 0, 0, 0, 10, 0, 12, 0, 0, 0, 2, 0, 4, 0, 0, 0, 11, 0, 12, 0, 0, 0, 5, 0, 5, 0, 0, 0, 12, 0, 12, 0, 0, 0, 0, 0, 4, 0, 0, 0, 13, 0, 12, 0, 0, 0, 1, 0, 9, 0, 0, 0, 14, 0, 12, 0, 0, 0, 5, 0, 9, 0, 0, 0, 15, 0, 12, 0, 0, 0, 1, 0, 5, 0, 0, 0, 16, 0, 12, 0, 0, 0, 4, 0, 4, 0, 0, 0, 17, 0, 12, 0, 0, 0, 7, 0, 5, 0, 0, 0, 18, 0, 12, 0, 0, 0, 2, 0, 4, 0, 0, 0, 1, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 2, 0, 13, 0, 0, 0, 7, 0, 5, 0, 0, 0, 3, 0, 13, 0, 0, 0, 2, 0, 4, 0, 0, 0, 4, 0, 13, 0, 0, 0, 5, 0, 5, 0, 0, 0, 5, 0, 13, 0, 0, 0, 1, 0, 9, 0, 0, 0, 6, 0, 13, 0, 0, 0, 6, 0, 9, 0, 0, 0, 7, 0, 13, 0, 0, 0, 6, 0, 4, 0, 0, 0, 8, 0, 13, 0, 0, 0, 1, 0, 5, 0, 0, 0, 9, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 10, 0, 13, 0, 0, 0, 7, 0, 5, 0, 0, 0, 11, 0, 13, 0, 0, 0, 2, 0, 4, 0, 0, 0, 12, 0, 13, 0, 0, 0, 5, 0, 5, 0, 0, 0, 13, 0, 13, 0, 0, 0, 0, 0, 4, 0, 0, 0, 14, 0, 13, 0, 0, 0, 3, 0, 5, 0, 0, 0, 15, 0, 13, 0, 0, 0, 6, 0, 4, 0, 0, 0, 16, 0, 13, 0, 0, 0, 1, 0, 5, 0, 0, 0, 17, 0, 13, 0, 0, 0, 4, 0, 4, 0, 0, 0, 18, 0, 13, 0, 0, 0, 7, 0, 5, 0, 0, 0)
+tile_set = ExtResource("1_tileset")
+
+[node name="BridgeLayer" type="TileMapLayer" parent="WorldRoot/ActiveRoom"]
+visible = false
+z_index = 1
+tile_map_data = PackedByteArray(0, 0, 5, 0, 11, 0, 0, 0, 0, 0, 6, 0, 0, 0, 6, 0, 11, 0, 0, 0, 1, 0, 6, 0, 0, 0)
+tile_set = ExtResource("1_tileset")
+
+[node name="WallDecalLayer" type="TileMapLayer" parent="WorldRoot/ActiveRoom"]
+z_index = 1
+tile_map_data = PackedByteArray(0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0, 3, 0, 0, 0, 0, 0, 3, 0, 2, 0, 0, 0, 4, 0, 0, 0, 0, 0, 4, 0, 2, 0, 0, 0, 5, 0, 0, 0, 0, 0, 5, 0, 2, 0, 0, 0, 6, 0, 0, 0, 0, 0, 6, 0, 2, 0, 0, 0, 7, 0, 0, 0, 0, 0, 7, 0, 2, 0, 0, 0, 8, 0, 0, 0, 0, 0, 8, 0, 13, 0, 0, 0, 9, 0, 0, 0, 0, 0, 10, 0, 2, 0, 0, 0, 10, 0, 0, 0, 0, 0, 11, 0, 2, 0, 0, 0, 11, 0, 0, 0, 0, 0, 9, 0, 13, 0, 0, 0, 12, 0, 0, 0, 0, 0, 4, 0, 2, 0, 0, 0, 13, 0, 0, 0, 0, 0, 5, 0, 2, 0, 0, 0, 14, 0, 0, 0, 0, 0, 6, 0, 2, 0, 0, 0, 15, 0, 0, 0, 0, 0, 7, 0, 2, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 17, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 18, 0, 0, 0, 0, 0, 2, 0, 2, 0, 0, 0)
+tile_set = ExtResource("1_tileset")
+
+[node name="YSortEntities" type="Node2D" parent="WorldRoot/ActiveRoom"]
+z_index = 2
+y_sort_enabled = true
+
+[node name="PLR_HERO" type="CharacterBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(296, 112)
+collision_layer = 2
+collision_mask = 1
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PLR_HERO"]
+sprite_frames = ExtResource("2_plr_anim")
+animation = &"idle_side"
+autoplay = "idle_side"
+flip_h = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/PLR_HERO"]
+shape = SubResource("RectangleShape2D_12x12")
+
+[node name="ENM_SLIME_OOZE_A" type="CharacterBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(88, 88)
+collision_layer = 4
+collision_mask = 1
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/ENM_SLIME_OOZE_A"]
+sprite_frames = ExtResource("3_slime_anim")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/ENM_SLIME_OOZE_A"]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_12x10")
+
+[node name="ENM_SLIME_OOZE_B" type="CharacterBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(152, 184)
+collision_layer = 4
+collision_mask = 1
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/ENM_SLIME_OOZE_B"]
+sprite_frames = ExtResource("3_slime_anim")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/ENM_SLIME_OOZE_B"]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_12x10")
+
+[node name="ENM_BONE_ARCHER" type="CharacterBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(232, 88)
+collision_layer = 4
+collision_mask = 1
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/ENM_BONE_ARCHER"]
+sprite_frames = ExtResource("4_archer_anim")
+animation = &"idle"
+autoplay = "idle"
+flip_h = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/ENM_BONE_ARCHER"]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_12x12")
+
+[node name="DOR_WOOD_OPEN_E" type="Area2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(312, 112)
+collision_layer = 128
+collision_mask = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/DOR_WOOD_OPEN_E"]
+texture = ExtResource("8_dor_wood")
+region_enabled = true
+region_rect = Rect2(32, 32, 32, 32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/DOR_WOOD_OPEN_E"]
+shape = SubResource("RectangleShape2D_16x32")
+
+[node name="DOR_SECRET_WALL_N" type="StaticBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(160, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/DOR_SECRET_WALL_N"]
+texture = ExtResource("9_dor_secret")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/DOR_SECRET_WALL_N"]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_32x16")
+
+[node name="PRP_LEVER_SWITCH" type="Area2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(152, 136)
+collision_layer = 128
+collision_mask = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_LEVER_SWITCH"]
+texture = ExtResource("10_lever")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_LEVER_SWITCH"]
+shape = SubResource("RectangleShape2D_16x16")
+
+[node name="PRP_CHEST_WOOD" type="StaticBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(56, 184)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_CHEST_WOOD"]
+texture = ExtResource("11_chest")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_CHEST_WOOD"]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_16x14")
+
+[node name="PRP_URN_Herb" type="StaticBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(264, 184)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_URN_Herb"]
+texture = ExtResource("12_urn")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_URN_Herb"]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_12x12")
+
+[node name="PRP_URN_Gold" type="StaticBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(56, 216)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_URN_Gold"]
+texture = ExtResource("12_urn")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_URN_Gold"]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_12x12")
+
+[node name="PRP_TORCH_SCONCE_NW" type="Node2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(56, 24)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_TORCH_SCONCE_NW"]
+sprite_frames = ExtResource("5_torch_anim")
+animation = &"flicker"
+autoplay = "flicker"
+
+[node name="PRP_TORCH_SCONCE_NE" type="Node2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(264, 24)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_TORCH_SCONCE_NE"]
+sprite_frames = ExtResource("5_torch_anim")
+animation = &"flicker"
+autoplay = "flicker"
+
+[node name="PRP_TORCH_SCONCE_SE" type="Node2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(264, 216)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_TORCH_SCONCE_SE"]
+sprite_frames = ExtResource("5_torch_anim")
+animation = &"flicker"
+autoplay = "flicker"
+
+[node name="TRP_DART_WALL_W" type="StaticBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(56, 72)
+collision_layer = 1
+collision_mask = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/TRP_DART_WALL_W"]
+sprite_frames = ExtResource("6_dart_anim")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/TRP_DART_WALL_W"]
+shape = SubResource("RectangleShape2D_14x14")
+
+[node name="TRP_DART_WALL_E" type="StaticBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(264, 72)
+collision_layer = 1
+collision_mask = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/TRP_DART_WALL_E"]
+sprite_frames = ExtResource("6_dart_anim")
+animation = &"idle"
+autoplay = "idle"
+flip_h = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/TRP_DART_WALL_E"]
+shape = SubResource("RectangleShape2D_14x14")
+
+[node name="WallCapLayer" type="TileMapLayer" parent="WorldRoot/ActiveRoom"]
+z_index = 10
+tile_map_data = PackedByteArray(0, 0, 0, 0, 255, 255, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 255, 255, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 14, 0, 0, 0, 2, 0, 1, 0, 0, 0, 2, 0, 255, 255, 0, 0, 3, 0, 0, 0, 0, 0, 2, 0, 14, 0, 0, 0, 3, 0, 1, 0, 0, 0, 3, 0, 255, 255, 0, 0, 4, 0, 0, 0, 0, 0, 3, 0, 14, 0, 0, 0, 4, 0, 1, 0, 0, 0, 4, 0, 255, 255, 0, 0, 5, 0, 0, 0, 0, 0, 4, 0, 14, 0, 0, 0, 5, 0, 1, 0, 0, 0, 5, 0, 255, 255, 0, 0, 6, 0, 0, 0, 0, 0, 5, 0, 14, 0, 0, 0, 6, 0, 1, 0, 0, 0, 6, 0, 255, 255, 0, 0, 1, 0, 0, 0, 0, 0, 6, 0, 14, 0, 0, 0, 1, 0, 1, 0, 0, 0, 7, 0, 255, 255, 0, 0, 2, 0, 0, 0, 0, 0, 7, 0, 14, 0, 0, 0, 2, 0, 1, 0, 0, 0, 8, 0, 255, 255, 0, 0, 3, 0, 0, 0, 0, 0, 8, 0, 14, 0, 0, 0, 3, 0, 1, 0, 0, 0, 9, 0, 14, 0, 0, 0, 4, 0, 1, 0, 0, 0, 10, 0, 14, 0, 0, 0, 5, 0, 1, 0, 0, 0, 11, 0, 255, 255, 0, 0, 6, 0, 0, 0, 0, 0, 11, 0, 14, 0, 0, 0, 6, 0, 1, 0, 0, 0, 12, 0, 255, 255, 0, 0, 1, 0, 0, 0, 0, 0, 12, 0, 14, 0, 0, 0, 1, 0, 1, 0, 0, 0, 13, 0, 255, 255, 0, 0, 2, 0, 0, 0, 0, 0, 13, 0, 14, 0, 0, 0, 2, 0, 1, 0, 0, 0, 14, 0, 255, 255, 0, 0, 3, 0, 0, 0, 0, 0, 14, 0, 14, 0, 0, 0, 3, 0, 1, 0, 0, 0, 15, 0, 255, 255, 0, 0, 4, 0, 0, 0, 0, 0, 15, 0, 14, 0, 0, 0, 4, 0, 1, 0, 0, 0, 16, 0, 255, 255, 0, 0, 5, 0, 0, 0, 0, 0, 16, 0, 14, 0, 0, 0, 5, 0, 1, 0, 0, 0, 17, 0, 255, 255, 0, 0, 6, 0, 0, 0, 0, 0, 17, 0, 14, 0, 0, 0, 6, 0, 1, 0, 0, 0, 18, 0, 255, 255, 0, 0, 1, 0, 0, 0, 0, 0, 18, 0, 14, 0, 0, 0, 1, 0, 1, 0, 0, 0, 19, 0, 255, 255, 0, 0, 2, 0, 0, 0, 0, 0, 19, 0, 14, 0, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 1, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 2, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 3, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 4, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 5, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 8, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 9, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 10, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 11, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 11, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 12, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 15, 0, 0, 0, 0, 0, 19, 0, 13, 0, 0, 0, 15, 0, 0, 0, 0, 0)
+tile_set = ExtResource("1_tileset")
+
+[node name="LightingVFXLayer" type="Node2D" parent="WorldRoot/ActiveRoom"]
+z_index = 15
+
+[node name="TorchGlow_NW" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/LightingVFXLayer"]
+modulate = Color(1, 0.901961, 0.65098, 0.35)
+position = Vector2(56, 20)
+sprite_frames = ExtResource("7_flame_vfx")
+animation = &"play"
+
+[node name="TorchGlow_NE" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/LightingVFXLayer"]
+modulate = Color(1, 0.901961, 0.65098, 0.35)
+position = Vector2(264, 20)
+sprite_frames = ExtResource("7_flame_vfx")
+animation = &"play"
+
+[node name="TorchGlow_SE" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/LightingVFXLayer"]
+modulate = Color(1, 0.901961, 0.65098, 0.35)
+position = Vector2(264, 212)
+sprite_frames = ExtResource("7_flame_vfx")
+animation = &"play"
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -24)
+anchor_mode = 0
+enabled = true
+limit_left = 0
+limit_top = -24
+limit_right = 320
+limit_bottom = 240
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="HUD_Backdrop" type="ColorRect" parent="HUDLayer"]
+offset_right = 320.0
+offset_bottom = 23.0
+color = Color(0.0705882, 0.054902, 0.0941176, 1)
+
+[node name="HUD_Divider" type="ColorRect" parent="HUDLayer"]
+offset_top = 23.0
+offset_right = 320.0
+offset_bottom = 24.0
+color = Color(0.639216, 0.388235, 0.172549, 1)
+
+[node name="ZoneA_HealthStamina" type="Node2D" parent="HUDLayer"]
+
+[node name="Heart_0" type="Sprite2D" parent="HUDLayer/ZoneA_HealthStamina"]
+position = Vector2(4, 1)
+texture = ExtResource("13_heart")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Heart_1" type="Sprite2D" parent="HUDLayer/ZoneA_HealthStamina"]
+position = Vector2(15, 1)
+texture = ExtResource("13_heart")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Heart_2" type="Sprite2D" parent="HUDLayer/ZoneA_HealthStamina"]
+position = Vector2(26, 1)
+texture = ExtResource("13_heart")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Heart_3" type="Sprite2D" parent="HUDLayer/ZoneA_HealthStamina"]
+position = Vector2(37, 1)
+texture = ExtResource("13_heart")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Heart_4" type="Sprite2D" parent="HUDLayer/ZoneA_HealthStamina"]
+position = Vector2(48, 1)
+texture = ExtResource("13_heart")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Heart_5" type="Sprite2D" parent="HUDLayer/ZoneA_HealthStamina"]
+position = Vector2(59, 1)
+texture = ExtResource("13_heart")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Heart_6" type="Sprite2D" parent="HUDLayer/ZoneA_HealthStamina"]
+position = Vector2(70, 1)
+texture = ExtResource("13_heart")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Heart_7" type="Sprite2D" parent="HUDLayer/ZoneA_HealthStamina"]
+position = Vector2(81, 1)
+texture = ExtResource("13_heart")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Stamina_Border" type="ColorRect" parent="HUDLayer/ZoneA_HealthStamina"]
+offset_left = 4.0
+offset_top = 18.0
+offset_right = 104.0
+offset_bottom = 22.0
+color = Color(0.290196, 0.27451, 0.360784, 1)
+
+[node name="Stamina_Track" type="ColorRect" parent="HUDLayer/ZoneA_HealthStamina"]
+offset_left = 5.0
+offset_top = 19.0
+offset_right = 103.0
+offset_bottom = 21.0
+color = Color(0.117647, 0.101961, 0.168627, 1)
+
+[node name="Stamina_Fill" type="ColorRect" parent="HUDLayer/ZoneA_HealthStamina"]
+offset_left = 5.0
+offset_top = 19.0
+offset_right = 102.0
+offset_bottom = 21.0
+color = Color(0.960784, 0.780392, 0.258824, 1)
+
+[node name="Stamina_Edge" type="ColorRect" parent="HUDLayer/ZoneA_HealthStamina"]
+offset_left = 102.0
+offset_top = 19.0
+offset_right = 103.0
+offset_bottom = 21.0
+color = Color(1, 0.941176, 0.541176, 1)
+
+[node name="ZoneB_Mana" type="Node2D" parent="HUDLayer"]
+
+[node name="Mana_0" type="Sprite2D" parent="HUDLayer/ZoneB_Mana"]
+position = Vector2(114, 3)
+texture = ExtResource("14_mana")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Mana_1" type="Sprite2D" parent="HUDLayer/ZoneB_Mana"]
+position = Vector2(123, 3)
+texture = ExtResource("14_mana")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Mana_2" type="Sprite2D" parent="HUDLayer/ZoneB_Mana"]
+position = Vector2(132, 3)
+texture = ExtResource("14_mana")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Mana_3" type="Sprite2D" parent="HUDLayer/ZoneB_Mana"]
+position = Vector2(141, 3)
+texture = ExtResource("14_mana")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Mana_4" type="Sprite2D" parent="HUDLayer/ZoneB_Mana"]
+position = Vector2(150, 3)
+texture = ExtResource("14_mana")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Mana_5" type="Sprite2D" parent="HUDLayer/ZoneB_Mana"]
+position = Vector2(159, 3)
+texture = ExtResource("14_mana")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="ZoneC_Equipment" type="Node2D" parent="HUDLayer"]
+
+[node name="Slot_0" type="Sprite2D" parent="HUDLayer/ZoneC_Equipment"]
+position = Vector2(194, 0)
+texture = ExtResource("15_slot")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 24, 24)
+
+[node name="Slot_0_Icon" type="Sprite2D" parent="HUDLayer/ZoneC_Equipment"]
+position = Vector2(198, 4)
+texture = ExtResource("16_blade")
+centered = false
+
+[node name="Slot_1" type="Sprite2D" parent="HUDLayer/ZoneC_Equipment"]
+position = Vector2(219, 0)
+texture = ExtResource("15_slot")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 24, 24)
+
+[node name="Slot_1_Icon" type="Sprite2D" parent="HUDLayer/ZoneC_Equipment"]
+position = Vector2(223, 4)
+texture = ExtResource("17_lantern")
+centered = false
+
+[node name="Slot_2" type="Sprite2D" parent="HUDLayer/ZoneC_Equipment"]
+position = Vector2(244, 0)
+texture = ExtResource("15_slot")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 24, 24)
+
+[node name="ZoneD_KeysGold" type="Node2D" parent="HUDLayer"]
+
+[node name="KeyGlyph_0" type="Sprite2D" parent="HUDLayer/ZoneD_KeysGold"]
+position = Vector2(274, 2)
+texture = ExtResource("18_font")
+centered = false
+region_enabled = true
+region_rect = Rect2(88, 16, 8, 8)
+
+[node name="KeyGlyph_1" type="Sprite2D" parent="HUDLayer/ZoneD_KeysGold"]
+position = Vector2(282, 2)
+texture = ExtResource("18_font")
+centered = false
+region_enabled = true
+region_rect = Rect2(80, 8, 8, 8)
+
+[node name="KeyGlyph_2" type="Sprite2D" parent="HUDLayer/ZoneD_KeysGold"]
+position = Vector2(290, 2)
+texture = ExtResource("18_font")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 8, 8, 8)
+
+[node name="GoldGlyph_0" type="Sprite2D" parent="HUDLayer/ZoneD_KeysGold"]
+modulate = Color(0.960784, 0.780392, 0.258824, 1)
+position = Vector2(274, 12)
+texture = ExtResource("18_font")
+centered = false
+region_enabled = true
+region_rect = Rect2(56, 16, 8, 8)
+
+[node name="GoldGlyph_1" type="Sprite2D" parent="HUDLayer/ZoneD_KeysGold"]
+modulate = Color(0.960784, 0.780392, 0.258824, 1)
+position = Vector2(282, 12)
+texture = ExtResource("18_font")
+centered = false
+region_enabled = true
+region_rect = Rect2(80, 8, 8, 8)
+
+[node name="GoldGlyph_2" type="Sprite2D" parent="HUDLayer/ZoneD_KeysGold"]
+modulate = Color(0.960784, 0.780392, 0.258824, 1)
+position = Vector2(290, 12)
+texture = ExtResource("18_font")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 8, 8, 8)
+
+[node name="GoldGlyph_3" type="Sprite2D" parent="HUDLayer/ZoneD_KeysGold"]
+modulate = Color(0.960784, 0.780392, 0.258824, 1)
+position = Vector2(298, 12)
+texture = ExtResource("18_font")
+centered = false
+region_enabled = true
+region_rect = Rect2(56, 8, 8, 8)
+
+[node name="GoldGlyph_4" type="Sprite2D" parent="HUDLayer/ZoneD_KeysGold"]
+modulate = Color(0.960784, 0.780392, 0.258824, 1)
+position = Vector2(306, 12)
+texture = ExtResource("18_font")
+centered = false
+region_enabled = true
+region_rect = Rect2(72, 8, 8, 8)
+
+[node name="AudioManager" type="Node" parent="."]
+
+[node name="BGMPlayer" type="AudioStreamPlayer" parent="AudioManager"]
+stream = ExtResource("19_bgm")
+bus = &"BGM"
+
+[node name="AMBPlayer" type="AudioStreamPlayer" parent="AudioManager"]
+stream = ExtResource("20_amb")
+bus = &"Ambience"

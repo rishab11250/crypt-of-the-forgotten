@@ -40,7 +40,7 @@ Puzzles in *Crypt of the Forgotten* are **spatial, visual, and fair**. Players n
 ### Mechanism 2: Sunken Cistern Bridge Lever (`R09`)
 - **Room Context**: `20 × 15` Flooded Reliquary room with `2x ENM_SLIME_OOZE`, `1x ENM_BONE_ARCHER`, and two `TRP_DART_WALL` traps.
 - **Player Clues**:
-  - From the east side of `R09`, the player clearly sees a `PRP_CHEST_WOOD` sitting isolated across a `2`-tile-wide flooded moat (`x = 5..6, y = 7..12`) in the SW quadrant at **`(3, 11)`**, and a prominent `PRP_LEVER_SWITCH` on the central stone island at **`(9, 8)`**.
+  - From the east side of `R09`, the player clearly sees a `PRP_CHEST_WOOD` sitting isolated in the SW quadrant at **`(3, 11)`** behind a sealed flooded moat (`x = 3..6, y = 7..8`, `x = 1..6, y = 9` flush to the west wall, and `x = 5..6, y = 10..13` flush to the south wall—zero bypass around the west or south edge), and a prominent `PRP_LEVER_SWITCH` on the central stone island at **`(9, 8)`**.
 - **Exact Mechanics & Solution**:
   1. Clear or evade the cistern slimes and `ENM_BONE_ARCHER`, watching the `0.40s` pinhole flashes on the `TRP_DART_WALL` traps at `(3, 4)` and `(16, 4)`.
   2. Interact (`E`) with `PRP_LEVER_SWITCH` at **`(9, 8)`**.

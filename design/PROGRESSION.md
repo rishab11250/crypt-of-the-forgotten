@@ -68,10 +68,10 @@ A great 20-room dungeon feels neither overwhelming at the start nor trivial at t
 
 ### Gold (`CON_GOLD_COIN`) Flow
 Players earn Gold purely inside the crypt—no farming loops required:
-- **Floor 1 Total Available**: `~45–60 CON_GOLD_COIN` (crates, urns, `R02` chest, skeletons).
-- **Floor 2 Total Available**: `~75–95 CON_GOLD_COIN` (cistern chests, `R12` mini-boss drop, `R13` vault stash).
-- **Floor 3 Total Available**: `~60–80 CON_GOLD_COIN` (`R17`, `R19` side chamber).
-- **Total Run Gold**: `~180–235 CON_GOLD_COIN`.
+- **Floor 1 Fixed Gold**: **`79` `CON_GOLD_COIN`** (crates, urns, and `R02`/`R05` chests; plus optional random enemy drops).
+- **Floor 2 Fixed Gold**: **`122` `CON_GOLD_COIN`** (urns, crates, `R09`/`R11`/`R12`/`R13` chests, and `R12` mini-boss drop; plus optional random enemy drops).
+- **Floor 3 Fixed Gold**: **`70` `CON_GOLD_COIN`** (urns in `R15`–`R18` and `R19` side-chamber chest; plus optional random enemy drops).
+- **Total Run Gold**: **`271` `CON_GOLD_COIN`** fixed across all 3 floors (plus optional random enemy drops).
 - **Shrine Basin Prices** (at `PRP_SHRINE_HEAL` in `R03` and `R18`):
   - `CON_HEAL_VIAL`: **25 Gold** (max stack 5)
   - `CON_MANA_FLASK`: **25 Gold** (max stack 5)

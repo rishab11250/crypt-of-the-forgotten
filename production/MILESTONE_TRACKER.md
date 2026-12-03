@@ -1,14 +1,14 @@
 # Milestone Tracker — *Crypt of the Forgotten*
 
-**Scope:** Pre-Production Only (Pre-M0 through M4 + Final Pre-Production Gate)  
-**Last Updated:** 2026-12-03 (Pre-Production Gate Package Complete — Awaiting Owner Approval)  
+**Scope:** Pre-Production (M0–M4) & Milestone 5 Vertical Slice Design  
+**Last Updated:** 2026-12-03 (Milestone 5 QA Passed & Audited — Ready for M6 GDScript Upon Owner Authorization)  
 **Workspace:** `D:\Rishab\CRYPT OF THE FORGOTTEN`
 
 ---
 
 ## Executive Progress Snapshot (At a Glance)
 
-> **For the Game Owner:** Pre-Production (Milestones 0 through 4) is **100% complete** and has passed every independent QA/Critic gate (`Pre-M0` through `M4`), Gate 1 automated validation (`GATE_RESULT.md`), Gate 2 empirical adversarial probing, and the final **Independent Success Audit** (`production/SUCCESS_AUDIT.md` — **`APPROVED FOR PRE-PRODUCTION GATE`**). **Zero gameplay code (`.gd`) has been written**; work is paused here pending your explicit approval to begin Milestone 5 (Vertical Slice).
+> **For the Game Owner:** Pre-Production (Milestones 0 through 4) and **Milestone 5 (Vertical Slice Design for `R09`: *Sunken Cistern*)** have passed all QA/Critic gates (`Gate M5: PASS` in `production/QA_GATE_REVIEWS.md`) and the Independent Success Audit (`APPROVED FOR MILESTONE 5 COMPLETION` in `production/SUCCESS_AUDIT.md`). All design blueprints, M4 cleanup fixes, Godot `4.7.2.stable` `.tres` resources, the declarative `R09_SunkenCistern.tscn` scene, and `VERTICAL_SLICE_PREVIEW.png` are verified with **`0` `.gd` scripts**, ready for **Milestone 6 (M6) GDScript implementation** upon owner authorization.
 
 | Stage | Milestone Name | Current Status | Owner | Summary of Verified Deliverables |
 | :--- | :--- | :--- | :--- | :--- |
@@ -18,7 +18,8 @@
 | **M2** | Level Design | `QA PASSED` | Level Designer | Complete 3-floor / 20-room (`R01`–`R20`) blueprint across 6 docs (`design/levels/*.md`), `dungeon_data.json` (`validate_levels.py` exit `0`), and 4 rendered map previews (`design/levels/previews/*.png`). |
 | **M3** | Visual Development | `QA PASSED` | Pixel Art Director | Complete 16-bit art standards across 6 docs (`design/art/*.md`), locked 32-color `art_spec.json`, `references/visual_references.md`, and 4 isolated concept sheets (`assets/concepts/*.png`, `status: concept`). |
 | **M4** | Production Assets, Audio & Manifest | `QA PASSED` | Audio Designer / Asset Artists A & B / Technical Director | `design/audio/` (2 docs), **92** `engine-validated` production assets (`66` pixel-art PNGs across 8 folders + `18` `.wav` SFX + `8` `.ogg` BGM/ambience), `4` `concept` sheets excluded from production counts, `production/ASSET_MANIFEST.md`, `CONTACT_SHEET.png`, `previews/*.png`, `validate_assets.py` (exit `0`), and `godot_validate.ps1` (`92` `.import` sidecars, exit `0`). |
-| **Gate** | Final Pre-Production Gate | `APPROVED FOR GATE (Awaiting Owner Sign-Off)` | QA/Critic, Challenger, Success Auditor, Creative Director | `production/QA_GATE_REVIEWS.md` (`Pre-M0`–`M4` all `PASS`), `production/SUCCESS_AUDIT.md` (`APPROVED FOR PRE-PRODUCTION GATE`), `production/PREPRODUCTION_GATE_PACKAGE.md` (R7 items 1–9 + Milestone 5 Vertical Slice Plan). |
+| **Gate** | Final Pre-Production Gate | `APPROVED & SIGNED OFF` | QA/Critic, Challenger, Success Auditor, Creative Director | `production/QA_GATE_REVIEWS.md` (`Pre-M0`–`M4` all `PASS`), `production/SUCCESS_AUDIT.md` (`APPROVED FOR PRE-PRODUCTION GATE`), `production/PREPRODUCTION_GATE_PACKAGE.md`, owner approval received (`2026-12-03`). |
+| **M5** | Vertical Slice Design (`R09` *Sunken Cistern*) | `QA PASSED` | Creative Director, Designers, Art/Audio/Tech Directors | `design/VERTICAL_SLICE_SPEC.md`, `DECISIONS.md` §6, M4 cleanups (`R09` SW moat `(1..2,9)` & `(5..6,13)`, `PROGRESSION.md` `271` Gold, `AUDIO_BIBLE.md`/`SOUND_INVENTORY.md`, `render_map_preview.py`, `validate_assets.py`), `default_bus_layout.tres`, `TS_FLOODED_RELIQUARY.tres`, `10` `resources/animations/*.tres`, `scenes/vertical_slice/R09_SunkenCistern.tscn`, `production/VERTICAL_SLICE_PREVIEW.png`, `tools/validate_vertical_slice.py`, `Gate M5: PASS`, `APPROVED FOR MILESTONE 5 COMPLETION`, **`0` `.gd` scripts**. |
 
 ---
 
@@ -60,9 +61,29 @@
   - `Godot_v4.7.2-stable_win64_console.exe --headless --quit` -> exit `0`
 - **QA Sign-off:** `PASS` (`0` blocking defects) in `production/QA_GATE_REVIEWS.md`.
 
-### Final Pre-Production Gate (`APPROVED FOR PRE-PRODUCTION GATE — Hard Stop`)
+### Final Pre-Production Gate (`APPROVED FOR PRE-PRODUCTION GATE — Owner Approved`)
 - **Gate Documents:**
   - `production/QA_GATE_REVIEWS.md` (`Pre-M0`, `M0`, `M1`, `M2`, `M3`, `M4` all `PASS`)
   - `production/SUCCESS_AUDIT.md` (`APPROVED FOR PRE-PRODUCTION GATE`)
   - `production/PREPRODUCTION_GATE_PACKAGE.md` (Executive R7 Gate Package + Milestone 5 Vertical Slice Plan)
-- **Next Action:** **STOP** and await explicit game owner approval before starting **Milestone 5 (Vertical Slice)**.
+- **Outcome:** Owner approved Pre-Production (`2026-12-03`), authorizing Milestone 5 Vertical Slice Design.
+
+### Milestone 5 — Vertical Slice Design (`R09` *Sunken Cistern*) (`QA PASSED`)
+- **Design & Governance Deliverables:**
+  - `design/VERTICAL_SLICE_SPEC.md` (plain-English Owner Summary, `R09` vs `R04`/`R05` reconciliation, sealed SW moat layout, `TS_FLOODED_RELIQUARY` atlas mapping, `15`-entity collider table, complete M6 GDScript blueprint, `24 px` HUD + `Camera2D` `-24..0` scroll slack, `14` `SFX_*` cue map, performance budget alignment, M6 checklist)
+  - `production/DECISIONS.md` (§6 M5 vertical slice, `BridgeLayer`/`GroundLayer` collision swap, `Camera2D` `-24..0` slack, `DOR_SECRET_WALL_N` `(160,0)` / `32×16` offset `(0,8)`, and `autoplay`-omitted audio playback locks)
+- **M4 Non-Blocking Cleanup Fixes:**
+  - Sealed `R09` SW moat at `(1..2, 9)` (`#~~~~~~......~~~~..#`) and `(5..6, 13)` (`#..P.~~.........P..#`) across `design/levels/dungeon_data.json`, `ROOM_DESIGN.md`, `PUZZLE_DESIGN.md`, and regenerated `design/levels/previews/*.png` (clean ASCII `-` headers + staggered non-overlapping `world_flow.png`)
+  - Updated `design/PROGRESSION.md` exact fixed `CON_GOLD_COIN` totals (`79` F1 + `122` F2 + `70` F3 = `271` total)
+  - Updated `design/audio/AUDIO_BIBLE.md` (`oggvorbisstr`) and `design/audio/SOUND_INVENTORY.md` (`26 / 26 engine-validated`)
+  - Updated `tools/validate_assets.py` (`im.get_flattened_data()`, zero Pillow `DeprecationWarning`) and `tools/render_map_preview.py`
+- **Engine-Ready Godot `4.7.2.stable` Resources, Scene & Visual Preview:**
+  - `resources/audio/default_bus_layout.tres` (`Master` Limiter `-1.0 dB`, `BGM` `-6.0 dB`, `Ambience` `-12.0 dB`, `SFX` `0.0 dB`), wired in `project.godot`
+  - `resources/tilesets/TS_FLOODED_RELIQUARY.tres` (`16×16`, `physics_layer_0`)
+  - `10` `resources/animations/*.tres` `SpriteFrames` (`PLR_HERO`, `ENM_SLIME_OOZE`, `ENM_BONE_ARCHER`, `PRP_TORCH_SCONCE`, `TRP_DART_WALL`, `VFX_SLASH_ARC`, `VFX_HIT_SPARK`, `VFX_DUST_PUFF`, `VFX_TORCH_FLAME`, `VFX_DEATH_POOF`)
+  - `scenes/vertical_slice/R09_SunkenCistern.tscn` (`0` `.gd` scripts, `GroundLayer`, `BridgeLayer`, `WallDecalLayer`, `YSortEntities`, `WallCapLayer`, `LightingVFXLayer`, `Camera2D`, `HUDLayer`, `AudioManager` omitting `autoplay`)
+  - `production/VERTICAL_SLICE_PREVIEW.png` (`640 × 480 px` `2×` nearest-neighbor viewport preview)
+  - `tools/validate_vertical_slice.py` + **`0` `.gd` scripts** across the workspace
+- **QA Sign-off & Success Audit:**
+  - `production/QA_GATE_REVIEWS.md`: **`Gate M5: PASS`** (`0` defects; automated checks, Godot `4.7.2.stable` headless scene load, and visual inspection of `VERTICAL_SLICE_PREVIEW.png` & map previews verified).
+  - `production/SUCCESS_AUDIT.md`: **`APPROVED FOR MILESTONE 5 COMPLETION`** (`0` `.gd` scripts, `0` Godot errors/warnings, ready for Milestone 6 GDScript implementation upon owner authorization).

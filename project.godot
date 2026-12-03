@@ -41,3 +41,7 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true
+
+[audio]
+
+buses/default_bus_layout="res://resources/audio/default_bus_layout.tres"

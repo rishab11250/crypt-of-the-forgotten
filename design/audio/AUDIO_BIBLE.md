@@ -49,7 +49,7 @@ Aligned with `technical/ASSET_PIPELINE.md` and `production/DECISIONS.md`:
 - **Music & Ambience (`assets/audio/bgm/*.ogg`, `assets/audio/ambience/*.ogg` — 8 files):**
   - Format: **Ogg Vorbis (`libvorbis`)**, **`44,100 Hz`**, **Stereo (`2` channels)**.
   - Mastering: **`-14.0 LUFS`** integrated loudness target, **`<= -1.5 dBFS`** peak ceiling, duration **`>= 10.0s`**.
-  - Godot Import Lock: `project.godot` sets `[importer_defaults] oggvorbis = { "loop": true }` so all `.ogg` assets loop automatically on import.
+  - Godot Import Lock: `project.godot` sets `[importer_defaults] oggvorbisstr = { "loop": true }` so all `.ogg` assets loop automatically on import.
 
 ---
 

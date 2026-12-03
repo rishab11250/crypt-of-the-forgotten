@@ -13,10 +13,10 @@
 
 | Category | Count | Folder | Format & Specs | Status |
 | :--- | :---: | :--- | :--- | :--- |
-| **Background Music (`BGM_*`)** | `5` | `assets/audio/bgm/` | Ogg Vorbis (`.ogg`), `44,100 Hz`, Stereo (`2` ch), `16.000s` seamless loop, `-14.0` to `-13.9 LUFS` | `production-ready` *(pending TD Godot import)* |
-| **Ambience Loops (`AMB_*`)** | `3` | `assets/audio/ambience/` | Ogg Vorbis (`.ogg`), `44,100 Hz`, Stereo (`2` ch), `12.000s` seamless loop, `-14.1` to `-13.9 LUFS` | `production-ready` *(pending TD Godot import)* |
-| **Sound Effects (`SFX_*`)** | `18` | `assets/audio/sfx/` | WAV 16-bit PCM (`.wav`), `44,100 Hz`, Mono (`1` ch), `-3.00 dBFS` peak, `0.000000` DC offset | `production-ready` *(pending TD Godot import)* |
-| **Total Canonical Audio** | **`26`** | `assets/audio/` | **26 / 26 Verified** | **Ready for `ASSET_MANIFEST.md` & `godot_validate.ps1`** |
+| **Background Music (`BGM_*`)** | `5` | `assets/audio/bgm/` | Ogg Vorbis (`.ogg`), `44,100 Hz`, Stereo (`2` ch), `16.000s` seamless loop, `-14.0` to `-13.9 LUFS` | `engine-validated` |
+| **Ambience Loops (`AMB_*`)** | `3` | `assets/audio/ambience/` | Ogg Vorbis (`.ogg`), `44,100 Hz`, Stereo (`2` ch), `12.000s` seamless loop, `-14.1` to `-13.9 LUFS` | `engine-validated` |
+| **Sound Effects (`SFX_*`)** | `18` | `assets/audio/sfx/` | WAV 16-bit PCM (`.wav`), `44,100 Hz`, Mono (`1` ch), `-3.00 dBFS` peak, `0.000000` DC offset | `engine-validated` |
+| **Total Canonical Audio** | **`26`** | `assets/audio/` | **26 / 26 Verified** | **`26 / 26 engine-validated`** *(matching `production/ASSET_MANIFEST.md`)* |
 
 ---
 

@@ -242,7 +242,7 @@ def main() -> int:
                 errors.append(f"{rel}: size {im.width}x{im.height} != expected {exp_w}x{exp_h} ({cw}x{ch} * {cols}x{rows}).")
 
             alpha_mode = spec.get("alpha_mode", "binary")
-            pixels = list(im.getdata())
+            pixels = im.get_flattened_data()
             non_transparent = 0
             bad_alpha = False
             bad_colors = 0

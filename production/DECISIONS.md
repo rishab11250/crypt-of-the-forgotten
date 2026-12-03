@@ -83,3 +83,29 @@
   - **Format:** `.ogg` (**Ogg Vorbis**), **`44,100 Hz`**, **stereo** (2 channels).
   - **Mastering & Looping:** Seamless loop boundaries (`loop = true` enabled via `[importer_defaults]` `ResourceImporterOggVorbis` in `project.godot`), **`-14 LUFS`** integrated loudness target / **`-1.5 dBFS`** peak ceiling, duration `>= 10.0s`.
 - **Origin:** 100% original synthesized/composed audio; zero third-party or copyrighted samples.
+
+---
+
+## 6. Milestone 5 Vertical Slice Architecture & Cleanup Locks
+
+**Locked Date:** `2026-12-03`  
+**Reference Specification:** `design/VERTICAL_SLICE_SPEC.md`
+
+1. **Representative Vertical Slice Room (`R09` *Sunken Cistern*) & M5/M6 Boundary Reconciliation:**
+   - Reconciles `production/PREPRODUCTION_GATE_PACKAGE.md` §9 (earlier Floor 1 `R01`–`R07` multi-room M5 outline) with the Milestone 5 Vertical Slice Design mandate: **Milestone 5 prepares one single representative room (`R09` *Sunken Cistern*)** across all design specs, `.tres` resources, and declarative `.tscn` scene wiring (`scenes/vertical_slice/R09_SunkenCistern.tscn`) while preserving **`0` `.gd` scripts** across the repository.
+   - `R09` was selected over `R04` and `R05` because it simultaneously exercises `TS_FLOODED_RELIQUARY` 3/4 oblique tiles, floodwater channels, dynamic lever-bridge terrain, `DOR_WOOD_OPEN` + lantern-reactive `DOR_SECRET_WALL`, `2× ENM_SLIME_OOZE` (Toxin + 2× Fire weakness), `ENM_BONE_ARCHER`, `2× TRP_DART_WALL`, `PRP_CHEST_WOOD` (`CON_ANCIENT_SHARD` #3 + `20` Gold), `2× PRP_URN`, `3× PRP_TORCH_SCONCE`, top `24 px` HUD, and `BGM_FLOOR2_RELIQUARY` + `AMB_CRYPT_DRIP` + `14` `SFX_*` cues. All GDScript gameplay implementation begins in **Milestone 6**.
+2. **`R09` Sealed SW Moat Fix (`x = 1..2, y = 9` & `x = 5..6, y = 13`):**
+   - Seals row `9` (`#~~~~~~......~~~~..#` at `(1,9)-(2,9)`) and extends `~` cistern floodwater down to row `13` (`#..P.~~.........P..#` at `(5,13)-(6,13)`) across `design/levels/dungeon_data.json`, `design/levels/ROOM_DESIGN.md`, `design/levels/PUZZLE_DESIGN.md`, `design/levels/previews/floor2_map.png`, and `R09_SunkenCistern.tscn`—ensuring 4-neighbor BFS confirms `[x = 1..4, y = 10..13]` is 100% isolated until the `(5,11)-(6,11)` bridge extends via `PRP_LEVER_SWITCH` at `(9,8)`.
+3. **`BridgeLayer` / `GroundLayer` Collision Swap Contract:**
+   - `BridgeLayer` (`TileMapLayer`, `z = 1`, `0` collision) holds the horizontal timber planks at `(5, 11)` and `(6, 11)` with `visible = false` initially, layered over `GroundLayer` (`TileMapLayer`, `z = 0`, solid `physics_layer_0` `~` water tiles at `(5, 11)` and `(6, 11)`).
+   - On M6 `PRP_LEVER_SWITCH` activation, the room script **atomically** sets `BridgeLayer.visible = true` and replaces `(5, 11)` and `(6, 11)` on `GroundLayer` with collision-free submerged water/stone tiles (`physics_layer_0` cleared) so `PLR_HERO` crosses cleanly to `PRP_CHEST_WOOD` while all surrounding moat tiles (`y = 7..10`, `y = 12..13`) remain solid.
+4. **`Camera2D` `-24..0` Vertical Scroll Slack & Top `24 px` HUD Framing:**
+   - `Camera2D` uses `anchor_mode = 0` (Top-Left), M5 static inspection `position = (0, -24)`, and clamped limits `(0, -24)` to `(320, 240)`.
+   - This keeps `WallCapLayer` north cap (`row -1`, `y = -16..-1`) and north `DOR_SECRET_WALL_N` (`y = 0..15`) cleanly framed below the permanent top `24 px` `HUDLayer` (`y = 0..23`), while providing **`24 px` of vertical scroll slack (`y: [-24 .. 0]`)** in M6 so moving south reveals row `13` and `WallCapLayer` south cap (`row 14`, `y = 224..239`).
+5. **`DOR_SECRET_WALL_N` `(160, 0)` Alignment & `32 × 16` Collider Offset `(0, 8)`:**
+   - `DOR_SECRET_WALL_N` (`StaticBody2D`) is anchored at `(160, 0)` (`[9..10, 0]`, `x = 144..175`), with its `32 × 32` sprite (`DOR_SECRET_WALL.png` Row 0 Col 0) spanning `y = -16..15` across the north wall cap/face and its **`32 × 16 px` `CollisionShape2D` placed at `offset = (0, 8)`** covering world `y = 0..15` cleanly until shattered by a Sword Slash, Charged Spin, or `WPN_CRYPT_LANTERN` Flare.
+6. **Audio Bus, Playback & M5 Hygiene Locks:**
+   - `resources/audio/default_bus_layout.tres` (`Master` w/ `AudioEffectLimiter` `-1.0 dB`, `BGM` `-6.0 dB`, `Ambience` `-12.0 dB`, `SFX` `0.0 dB`) is wired in `project.godot` `[audio]`.
+   - `R09_SunkenCistern.tscn` omits `autoplay = true` on `BGMPlayer` and `AMBPlayer` to prevent a Godot `4.7.2.stable` `AudioStreamPlaybackOggVorbis` ObjectDB leak on immediate `--quit` exit (`0` errors/warnings, `0` leaks); M6 `AudioManager.gd` starts `BGM_FLOOR2_RELIQUARY` and `AMB_CRYPT_DRIP` on room entry (`_ready()`).
+   - `UI_FONT_BITMAP.png.import` remains `importer="texture"` (sliced via `Sprite2D` frames in `HUDLayer`).
+   - Non-blocking M4 doc/tool items are locked: `PROGRESSION.md` exact fixed `CON_GOLD_COIN` totals (`79` F1 + `122` F2 + `70` F3 = **`271`**), `AUDIO_BIBLE.md` `oggvorbisstr`, `SOUND_INVENTORY.md` `engine-validated`, `validate_assets.py` `get_flattened_data()`, and `render_map_preview.py` ASCII `-` + non-overlapping `world_flow.png`.

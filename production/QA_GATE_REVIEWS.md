@@ -2,10 +2,10 @@
 
 **Reviewer:** Independent QA / Critic  
 **Workspace:** `D:\Rishab\CRYPT OF THE FORGOTTEN`  
-**Audit Authority:** `ORIGINAL_REQUEST.md` & `SPEC.md` (Pre-Production M0–M4)  
+**Audit Authority:** `ORIGINAL_REQUEST.md` & `SPEC.md` (Pre-Production M0–M4 & Milestone 5 Vertical Slice Design)  
 **Last Updated:** 2026-12-03
 
-> **Owner Plain-English Summary:** Independent QA verifies that every milestone's real files, measured numbers, game rules, and IDs match the project plan without shortcuts, guesswork, or contradictions. All completed pre-production gates (**Pre-M0**, **M0**, **M1**, **M2**, **M3**, and **M4**) **PASS** with zero blocking defects.
+> **Owner Plain-English Summary:** Independent QA verifies that every milestone's real files, measured numbers, game rules, and IDs match the project plan without shortcuts, guesswork, or contradictions. All completed pre-production gates (**Pre-M0**, **M0**, **M1**, **M2**, **M3**, and **M4**) plus **Milestone 5 (`Gate M5` — Vertical Slice Design for `R09` *Sunken Cistern*)** **PASS** with zero blocking defects.
 
 ---
 
@@ -19,6 +19,7 @@
 | **Gate M2** | World & Level Design (`R01`–`R20`, `dungeon_data.json`, Map Previews) | **PASS** | 0 |
 | **Gate M3** | Visual Development, Palette Lock (`art_spec.json`), & Concept Art | **PASS** | 0 |
 | **Gate M4** | Production Assets, Audio Design, Contact Sheet, Manifest & Godot Import Validation | **PASS** | 0 |
+| **Gate M5** | Vertical Slice Design (`R09` *Sunken Cistern*), M4 Cleanups, `.tres`/`.tscn` Wiring & Preview | **PASS** | 0 |
 
 ---
 
@@ -186,3 +187,35 @@
    - Verified all **26 canonical audio IDs** (`5` `BGM_*`, `3` `AMB_*`, `18` `SFX_*`) match `SPEC.md` Section 4.3 1-to-1 across `design/audio/AUDIO_BIBLE.md`, `design/audio/SOUND_INVENTORY.md`, `assets/audio/`, and `production/ASSET_MANIFEST.md` with exact byte-size parity.
    - `AUDIO_BIBLE.md`, `SOUND_INVENTORY.md`, and `ASSET_MANIFEST.md` each open with a clear plain-English summary suitable for non-developer owner review.
    - *Non-blocking observations (0 functional defects):* `design/audio/AUDIO_BIBLE.md:52` abbreviates `[importer_defaults]` key `oggvorbisstr` as `oggvorbis` in prose (`project.godot:33` uses exact `oggvorbisstr`); `design/audio/SOUND_INVENTORY.md:16-19` reflects pre-import `production-ready` snapshot notes while `production/ASSET_MANIFEST.md` carries the authoritative post-import `engine-validated` status.
+
+---
+
+## Gate M5 — Vertical Slice Design (`R09` *Sunken Cistern*)
+
+**Verdict:** **PASS**
+
+### Verification Checklist & Direct Evidence
+1. **Automated Validation & Godot `4.7.2.stable` Headless Scene Checks (`SPEC.md` §6):**
+   - `py tools/validate_levels.py --input design/levels/dungeon_data.json` -> exit `0` (`20/20` rooms `R01`–`R20`, canonical IDs, item-gated BFS passed).
+   - `py -W error::DeprecationWarning tools/validate_assets.py` -> exit `0` (`92` production assets, `4` concept sheets excluded, zero `DeprecationWarning` via `im.get_flattened_data()` at line `245`).
+   - `py tools/validate_vertical_slice.py` -> exit `0` (`12` check groups passed, `0` errors; confirms `0` `.gd` scripts across workspace, `31` `ExtResource` paths across `14` `.tres`/`.tscn` files, `R09` 4-neighbor BFS moat isolation & bridge traversal, `PLR_HERO` `idle_side`/`flip_h=true`, and `MILESTONE_TRACKER.md` M5 entry).
+   - `pwsh tools/godot_validate.ps1` -> exit `0` (`92` `.import` sidecars, `0` Godot errors).
+   - `Godot_v4.7.2-stable_win64_console.exe --headless --quit` and `--scene res://scenes/vertical_slice/R09_SunkenCistern.tscn --quit` -> both exit `0` with `0` errors/warnings.
+2. **Scope Guardrails & Entrypoint Preservation (`SPEC.md` §1):**
+   - Recursive `*.gd` count across `D:\Rishab\CRYPT OF THE FORGOTTEN` is **`0`** (strictly zero premature gameplay GDScript).
+   - `project.godot:14` preserves `run/main_scene="res://scenes/boot_check.tscn"` and wires `[audio] buses/default_bus_layout="res://resources/audio/default_bus_layout.tres"` (`line 47`).
+   - `assets/ui/UI_FONT_BITMAP.png.import:3` preserves `importer="texture"`.
+3. **M4 Cleanup Verification (`ORIGINAL_REQUEST.md` #4, `SPEC.md` §3):**
+   - **`R09` Sealed SW Moat:** `(1,9)-(2,9)` (`#~~~~~~......~~~~..#`) and `(5,13)-(6,13)` (`#..P.~~.........P..#`) sealed across `design/levels/dungeon_data.json:498,502`, `ROOM_DESIGN.md:323,327`, `PUZZLE_DESIGN.md:43`, `VERTICAL_SLICE_SPEC.md:51-70`, `DECISIONS.md:97-98`, and `R09_SunkenCistern.tscn` `GroundLayer` `tile_map_data` (`(1,9)->(0,8)`, `(2,9)->(2,8)`, `(5,13)->(1,9)`, `(6,13)->(6,9)`, `0` mismatches vs `R09.grid`).
+   - **`AUDIO_BIBLE.md:52` & `SOUND_INVENTORY.md:16-19`:** Fixed `oggvorbisstr = { "loop": true }` and updated status to `26 / 26 engine-validated`.
+   - **`PROGRESSION.md:71-74`:** Exact fixed `CON_GOLD_COIN` totals (`79` F1 + `122` F2 + `70` F3 = **`271`** total) independently verified against `dungeon_data.json`.
+   - **`render_map_preview.py`:** ASCII `-` headers (`0` box glyphs in `draw.text()`) and staggered non-overlapping `world_flow.png` layout.
+4. **Godot Resources, Declarative Scene & Design Spec Parity (`SPEC.md` §4):**
+   - `resources/audio/default_bus_layout.tres`: `Master` (`AudioEffectLimiter`, `ceiling_db = -1.0`), `BGM` (`-6.0 dB`), `Ambience` (`-12.0 dB`), `SFX` (`0.0 dB`).
+   - `resources/tilesets/TS_FLOODED_RELIQUARY.tres`: `tile_size = Vector2i(16, 16)`, `physics_layer_0`, `TS_FLOODED_RELIQUARY.png` atlas.
+   - All `10` `resources/animations/*.tres` (`PLR_HERO`, `ENM_SLIME_OOZE`, `ENM_BONE_ARCHER`, `PRP_TORCH_SCONCE`, `TRP_DART_WALL`, `VFX_SLASH_ARC`, `VFX_HIT_SPARK`, `VFX_DUST_PUFF`, `VFX_TORCH_FLAME`, `VFX_DEATH_POOF`) match `art_spec.json`, `ANIMATION_SPECIFICATIONS.md`, and `SPEC.md` §4.3 1-to-1.
+   - `scenes/vertical_slice/R09_SunkenCistern.tscn`: `0` `.gd` scripts, exact node hierarchy, `PLR_HERO/AnimatedSprite2D` (`idle_side`, `flip_h=true`), `DOR_SECRET_WALL_N` `(160, 0)` with `32×16` collider at `(0, 8)`, `DOR_WOOD_OPEN_E` `(312, 112)`, `Camera2D` at `(0, -24)` with limits `(0, -24)`–`(320, 240)`, top `24 px` `HUDLayer` (`UI_FONT_BITMAP` `"K:0"` / `"G:079"`), and `AudioManager` omitting `autoplay` per `DECISIONS.md:109`.
+   - `design/VERTICAL_SLICE_SPEC.md`, `production/DECISIONS.md` §6, and `production/MILESTONE_TRACKER.md` reconcile `R09` vs `PREPRODUCTION_GATE_PACKAGE.md` §9 and open with plain-English `## Owner Summary` clarity.
+5. **Visual Inspection (`read_file`):**
+   - `production/VERTICAL_SLICE_PREVIEW.png` (`640×480`): accurately depicts `R09` at `Camera2D` `(0, -24)`, top `24 px` HUD, unobscured north `DOR_SECRET_WALL_N`, West-facing `PLR_HERO`, sealed SW moat at `(1..2,9)` + `(5..6,13)`, and `"BRIDGE"` lever callout.
+   - `design/levels/previews/floor1_map.png`, `floor2_map.png`, `floor3_map.png`, `world_flow.png`: clean ASCII headers (`0` box glyphs), sealed `R09` SW moat visible in `floor2_map.png`, and zero box/edge overlaps in `world_flow.png`.

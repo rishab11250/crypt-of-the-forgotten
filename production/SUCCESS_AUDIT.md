@@ -111,3 +111,27 @@ In plain terms, every blueprint, room map, art rule, sound effect, music loop, a
 
 **`APPROVED FOR PRE-PRODUCTION GATE`**  
 All Milestones 0–4 deliverables, measured Windows x64 export sizes, level graph/BFS checks, 32-color art lock, 92 `engine-validated` production assets, 4 isolated `concept` sheets, and pre-production stop guardrails (`0` `.gd` scripts) are independently verified on disk. Proceed solely to final orchestrator gate packaging (`MILESTONE_TRACKER.md` update, `PREPRODUCTION_GATE_PACKAGE.md`, and `M4-preproduction-complete` git checkpoint) and **stop** for explicit game owner approval before Milestone 5.
+
+---
+
+## Milestone 5 Audit — Vertical Slice Design (`R09` *Sunken Cistern*)
+
+**Auditor:** Independent Success Auditor  
+**Audit Date:** `2026-12-03`  
+**Workspace Audited:** `D:\Rishab\CRYPT OF THE FORGOTTEN` (`M4-preproduction-complete` + Milestone 5 deliverables)  
+**Verdict:** **APPROVED FOR MILESTONE 5 COMPLETION**
+
+### Plain-English Summary for the Game Owner
+**Yes — Milestone 5 (*Vertical Slice Design*) is complete, independently verified on disk and in Godot `4.7.2.stable`, and `APPROVED FOR MILESTONE 5 COMPLETION`.**  
+Instead of writing premature game code across all 20 rooms, the team selected **`R09` (*Sunken Cistern*)**—the richest single room in the dungeon—and built its complete blueprint (`design/VERTICAL_SLICE_SPEC.md`), engine-ready Godot resources (`default_bus_layout.tres`, `TS_FLOODED_RELIQUARY.tres`, `10` `SpriteFrames` animations), declarative scene (`scenes/vertical_slice/R09_SunkenCistern.tscn`), and `640 × 480` visual preview (`production/VERTICAL_SLICE_PREVIEW.png`) with **zero `.gd` gameplay scripts** (`0` files). Every minor cleanup item logged during Milestone 4—including sealing the `R09` southwest moat bypass so the reward chest requires pulling the bridge lever—is verified fixed.
+
+### Empirical Evidence & Verification Matrix
+
+| Directive / Check | Status | Direct Empirical Evidence Observed |
+| :--- | :---: | :--- |
+| **1. Representative Room Selection & Reconciliation** | **PASS** | `design/VERTICAL_SLICE_SPEC.md` (with plain-English `## Owner Summary`) and `production/DECISIONS.md` §6 explicitly select `R09` (*Sunken Cistern*) over `R04`/`R05`, reconciling `PREPRODUCTION_GATE_PACKAGE.md` §9 and locking M6 GDScript contracts (`BridgeLayer`/`GroundLayer` swap, `Camera2D` `-24..0` slack, `DOR_SECRET_WALL_N` collider, and `AudioManager` playback). |
+| **2. Engine-Ready Resources & Declarative Scene (`0` `.gd`)** | **PASS** | Verified on disk: `resources/audio/default_bus_layout.tres` (`Master` Limiter `-1.0 dB`, `BGM` `-6.0 dB`, `Ambience` `-12.0 dB`, `SFX` `0.0 dB`) wired in `project.godot`; `resources/tilesets/TS_FLOODED_RELIQUARY.tres` (`16×16`, `physics_layer_0`); `10` `resources/animations/*.tres` `SpriteFrames` (`PLR_HERO`, `ENM_SLIME_OOZE`, `ENM_BONE_ARCHER`, `PRP_TORCH_SCONCE`, `TRP_DART_WALL`, `VFX_SLASH_ARC`, `VFX_HIT_SPARK`, `VFX_DUST_PUFF`, `VFX_TORCH_FLAME`, `VFX_DEATH_POOF`); `scenes/vertical_slice/R09_SunkenCistern.tscn` (`25` required nodes, `PLR_HERO` `idle_side` `flip_h=true`, `Camera2D` `(0,-24)`, `24 px` `HUDLayer`, `AudioManager` omitting `autoplay`). Recursive `*.gd` count = **`0`**. |
+| **3. M4 Non-Blocking Cleanups Resolved** | **PASS** | • **`R09` SW Moat Sealed:** `(1..2,9)` (`#~~~~~~......~~~~..#`) and `(5..6,13)` (`#..P.~~.........P..#`) verified across `dungeon_data.json:498,502`, `ROOM_DESIGN.md:323,327`, `PUZZLE_DESIGN.md:43`, and `R09_SunkenCistern.tscn` `GroundLayer` (`(0,8)`, `(2,8)`, `(1,9)`, `(6,9)`).<br>• **Docs & Tools:** `AUDIO_BIBLE.md:52` (`oggvorbisstr`), `SOUND_INVENTORY.md:16-19` (`26 / 26 engine-validated`), `PROGRESSION.md:71-74` (independently verified against `dungeon_data.json`: `79` F1 + `122` F2 + `70` F3 = **`271`** fixed Gold), `render_map_preview.py` (ASCII `-` + non-overlapping `world_flow.png`), `validate_assets.py:245` (`im.get_flattened_data()`). |
+| **4. Visual Inspection (`read_file`)** | **PASS** | Inspected `production/VERTICAL_SLICE_PREVIEW.png` (`640×480`), `design/levels/previews/floor2_map.png`, and `world_flow.png`: crisp `24 px` top HUD, unobscured north `DOR_SECRET_WALL_N`, West-facing `PLR_HERO`, sealed `R09` SW moat + `"BRIDGE"` callout, clean ASCII `-` headers (`0` box glyphs), and zero overlapping boxes/edges in `world_flow.png`. |
+| **5. Automated & Godot `4.7.2.stable` CLI Suite** | **PASS** | • `py tools/validate_levels.py --input design/levels/dungeon_data.json` -> exit `0` (`20/20` rooms + BFS pass)<br>• `py -W error::DeprecationWarning tools/validate_assets.py` -> exit `0` (`92` production assets, `4` concept excluded, `0` warnings)<br>• `py tools/validate_vertical_slice.py` -> exit `0` (`12` check groups, `31` `ExtResource` paths, `0` `.gd`, SW moat BFS isolation pass)<br>• `pwsh tools/godot_validate.ps1` -> exit `0` (`92` `.import` sidecars, `0` errors)<br>• `Godot_v4.7.2-stable_win64_console.exe --headless --path "D:\Rishab\CRYPT OF THE FORGOTTEN" --scene res://scenes/vertical_slice/R09_SunkenCistern.tscn --quit` -> exit `0` (`0` errors/warnings) |
+| **6. Strict Workspace & Entrypoint Integrity** | **PASS** | `project.godot` preserves `run/main_scene="res://scenes/boot_check.tscn"`; `UI_FONT_BITMAP.png.import` preserves `importer="texture"`; `assets/concepts/*.import` = `0`; prohibited tech count = `0`; Teamwork scratch stranded deliverables = `0`. |

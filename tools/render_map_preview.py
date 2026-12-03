@@ -64,7 +64,7 @@ def render_floor(floor_num: int, title: str, room_ids: list[str], rooms: dict[st
     draw = ImageDraw.Draw(img)
     font = load_font()
 
-    draw.text((pad, 18), f"Crypt of the Forgotten — {title}", fill=(235, 226, 210), font=font)
+    draw.text((pad, 18), f"Crypt of the Forgotten - {title}", fill=(235, 226, 210), font=font)
 
     for idx, rid in enumerate(room_ids):
         room = rooms.get(rid, {})
@@ -112,40 +112,165 @@ def render_floor(floor_num: int, title: str, room_ids: list[str], rooms: dict[st
     img.save(out_path)
 
 
+def _draw_arrow_head(draw: ImageDraw.ImageDraw, x1: float, y1: float, x2: float, y2: float, color: tuple[int, int, int]) -> None:
+    import math
+    dx = x2 - x1
+    dy = y2 - y1
+    length = math.hypot(dx, dy)
+    if length < 1e-3:
+        return
+    ux, uy = dx / length, dy / length
+    size = 7.0
+    px, py = -uy, ux
+    tip = (x2, y2)
+    left = (x2 - ux * size + px * 4.0, y2 - uy * size + py * 4.0)
+    right = (x2 - ux * size - px * 4.0, y2 - uy * size - py * 4.0)
+    draw.polygon([tip, left, right], fill=color)
+
+
+def _clip_to_box(cx: int, cy: int, tx: int, ty: int, hw: int, hh: int) -> tuple[float, float]:
+    dx = tx - cx
+    dy = ty - cy
+    if dx == 0 and dy == 0:
+        return (float(cx), float(cy))
+    sx = (hw / abs(dx)) if dx != 0 else float("inf")
+    sy = (hh / abs(dy)) if dy != 0 else float("inf")
+    t = min(sx, sy)
+    return (cx + dx * t, cy + dy * t)
+
+
 def render_world_flow(data: dict, rooms: dict[str, dict], out_path: Path) -> None:
-    img_w, img_h = 1200, 760
+    img_w, img_h = 1200, 820
     img = Image.new("RGB", (img_w, img_h), (16, 14, 22))
     draw = ImageDraw.Draw(img)
     font = load_font()
 
-    draw.text((24, 18), "Crypt of the Forgotten — World Progression & Key-Gate Flow (R01 -> R20)", fill=(240, 226, 200), font=font)
+    draw.text((24, 16), "Crypt of the Forgotten - World Progression & Key-Gate Flow (R01 -> R20)", fill=(240, 226, 200), font=font)
 
-    coords: dict[str, tuple[int, int]] = {}
-    for floor_num, (ftitle, rids) in FLOOR_ROOMS.items():
-        y = 110 + (floor_num - 1) * 210
-        draw.text((24, y - 42), ftitle, fill=(165, 185, 220), font=font)
-        step_x = (img_w - 140) // max(1, len(rids) - 1)
-        for i, rid in enumerate(rids):
-            x = 70 + i * step_x
-            coords[rid] = (x, y)
+    box_hw, box_hh = 48, 21
+
+    # Explicit DAG coordinates per floor so side branches are cleanly staggered and edges never cross intermediate boxes
+    coords: dict[str, tuple[int, int]] = {
+        # Floor 1 (spine y=115, side branches y=190)
+        "R01": (90, 115),
+        "R02": (285, 115),
+        "R03": (240, 190),
+        "R04": (495, 115),
+        "R05": (705, 115),
+        "R06": (885, 190),
+        "R07": (1080, 115),
+        # Floor 2 (spine y=375, upper branch y=300, lower branches y=455)
+        "R08": (90, 375),
+        "R10": (290, 375),
+        "R09": (260, 455),
+        "R13": (510, 455),
+        "R11": (510, 300),
+        "R12": (735, 375),
+        "R14": (1080, 375),
+        # Floor 3 (spine y=635, upper branch y=560, lower branches y=710)
+        "R15": (90, 635),
+        "R16": (300, 560),
+        "R17": (300, 710),
+        "R18": (580, 635),
+        "R19": (825, 710),
+        "R20": (1080, 635),
+    }
+
+    floor_headers = [
+        (24, 58, "Floor 1: The Sunken Vestibule"),
+        (24, 260, "Floor 2: The Flooded Reliquary"),
+        (24, 520, "Floor 3: The Forgotten Sanctum"),
+    ]
+    for hx, hy, ftitle in floor_headers:
+        draw.text((hx, hy), ftitle, fill=(165, 185, 220), font=font)
+
+    stair_gutters = {
+        ("R07", "R08"): 238,
+        ("R14", "R15"): 502,
+    }
+
+    gate_short_labels = {
+        "DOR_SECRET_WALL": "Lantern",
+        "DOR_IRON_LOCKED": "Iron Key",
+        "DOR_SILVER_LOCKED": "Silver Key",
+        "DOR_SEAL_GATE": "Seal Key",
+        "DOR_BOSS_GATE": "Crown Key",
+        "DOR_PUZZLE_GATE": "Puzzle",
+    }
 
     for conn in data.get("connections", []):
         src = conn.get("from")
         dst = conn.get("to")
-        if src in coords and dst in coords:
-            x1, y1 = coords[src]
-            x2, y2 = coords[dst]
-            dtype = conn.get("door_type", "DOR_WOOD_OPEN")
-            is_locked = dtype in ("DOR_IRON_LOCKED", "DOR_SILVER_LOCKED", "DOR_SEAL_GATE", "DOR_BOSS_GATE", "DOR_PUZZLE_GATE")
-            line_col = (220, 96, 86) if is_locked else (112, 164, 188)
-            draw.line([x1, y1, x2, y2], fill=line_col, width=2)
+        if src not in coords or dst not in coords:
+            continue
+        x1, y1 = coords[src]
+        x2, y2 = coords[dst]
+        dtype = conn.get("door_type", "DOR_WOOD_OPEN")
+        is_stairs = dtype == "STAIRS"
+        is_locked = dtype in ("DOR_IRON_LOCKED", "DOR_SILVER_LOCKED", "DOR_SEAL_GATE", "DOR_BOSS_GATE", "DOR_PUZZLE_GATE")
+        is_secret = dtype == "DOR_SECRET_WALL"
+        if is_stairs:
+            line_col = (146, 118, 186)
+        elif is_locked:
+            line_col = (220, 96, 86)
+        elif is_secret:
+            line_col = (236, 198, 72)
+        else:
+            line_col = (112, 164, 188)
+
+        if (src, dst) in stair_gutters:
+            yg = stair_gutters[(src, dst)]
+            p0 = (x1, y1 + box_hh)
+            p1 = (x1, yg)
+            p2 = (x2, yg)
+            p3 = (x2, y2 - box_hh)
+            draw.line([p0, p1, p2, p3], fill=line_col, width=2)
+            _draw_arrow_head(draw, p2[0], p2[1], p3[0], p3[1], line_col)
+            draw.text(((x1 + x2) // 2 - 28, yg - 14), f"Stairs ({src}->{dst})", fill=(190, 175, 225), font=font)
+        else:
+            sx, sy = _clip_to_box(x1, y1, x2, y2, box_hw, box_hh)
+            ex, ey = _clip_to_box(x2, y2, x1, y1, box_hw, box_hh)
+            draw.line([sx, sy, ex, ey], fill=line_col, width=2)
+            _draw_arrow_head(draw, sx, sy, ex, ey, line_col)
+            label = gate_short_labels.get(dtype)
+            if label:
+                mx = int((sx + ex) / 2)
+                my = int((sy + ey) / 2)
+                is_diag = abs(ey - sy) > 10
+                lx = mx - len(label) * 3
+                ly = (my - 18) if not is_diag else (my - 18 if ey < sy else my - 18)
+                if is_diag:
+                    lx -= 14
+                draw.rectangle([lx - 2, ly - 1, lx + len(label) * 6 + 2, ly + 11], fill=(16, 14, 22))
+                draw.text((lx, ly), label, fill=line_col, font=font)
 
     for rid, (x, y) in coords.items():
-        box_col = (146, 52, 64) if rid == "R20" else (46, 54, 78)
-        draw.rounded_rectangle([x - 44, y - 22, x + 44, y + 22], radius=6, fill=box_col, outline=(210, 200, 175), width=2)
-        draw.text((x - 14, y - 14), rid, fill=(255, 244, 214), font=font)
-        short_name = rooms.get(rid, {}).get("name", "")[:12]
-        draw.text((x - 36, y + 2), short_name, fill=(195, 205, 220), font=font)
+        is_boss = rid == "R20"
+        is_secret = rooms.get(rid, {}).get("secret_room", False) or rid in ("R13", "R19")
+        if is_boss:
+            box_col = (146, 52, 64)
+        elif is_secret:
+            box_col = (68, 54, 92)
+        else:
+            box_col = (46, 54, 78)
+        draw.rounded_rectangle([x - box_hw, y - box_hh, x + box_hw, y + box_hh], radius=6, fill=box_col, outline=(210, 200, 175), width=2)
+        draw.text((x - 12, y - 14), rid, fill=(255, 244, 214), font=font)
+        short_name = rooms.get(rid, {}).get("name", "")[:13]
+        draw.text((x - 40, y + 2), short_name, fill=(195, 205, 220), font=font)
+
+    # Bottom legend
+    ly = img_h - 32
+    legend_items = [
+        ((112, 164, 188), "Open Door"),
+        ((220, 96, 86), "Locked / Puzzle / Boss Gate"),
+        ((236, 198, 72), "Secret Wall (Lantern)"),
+        ((146, 118, 186), "Floor Stairs"),
+    ]
+    lx = 24
+    for col, text in legend_items:
+        draw.line([lx, ly + 6, lx + 24, ly + 6], fill=col, width=3)
+        draw.text((lx + 30, ly), text, fill=(210, 210, 220), font=font)
+        lx += 220
 
     img.save(out_path)
 
