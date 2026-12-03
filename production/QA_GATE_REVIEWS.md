@@ -3,9 +3,9 @@
 **Reviewer:** Independent QA / Critic  
 **Workspace:** `D:\Rishab\CRYPT OF THE FORGOTTEN`  
 **Audit Authority:** `ORIGINAL_REQUEST.md` & `SPEC.md` (Pre-Production M0–M4)  
-**Last Updated:** 2026-12-01
+**Last Updated:** 2026-12-03
 
-> **Owner Plain-English Summary:** Independent QA verifies that every milestone's real files, measured numbers, game rules, and IDs match the project plan without shortcuts, guesswork, or contradictions. All three completed early stages (**Pre-M0**, **M0**, and **M1**) **PASS** with zero defects.
+> **Owner Plain-English Summary:** Independent QA verifies that every milestone's real files, measured numbers, game rules, and IDs match the project plan without shortcuts, guesswork, or contradictions. All completed pre-production gates (**Pre-M0**, **M0**, **M1**, **M2**, **M3**, and **M4**) **PASS** with zero blocking defects.
 
 ---
 
@@ -18,7 +18,7 @@
 | **Gate M1** | Game Design, Lore, Gameplay, Enemy/Item Specs, Progression Math & Cross-Doc Consistency | **PASS** | 0 |
 | **Gate M2** | World & Level Design (`R01`–`R20`, `dungeon_data.json`, Map Previews) | **PASS** | 0 |
 | **Gate M3** | Visual Development, Palette Lock (`art_spec.json`), & Concept Art | **PASS** | 0 |
-| **Gate M4** | Production Assets, Audio Design, Contact Sheet, Manifest & Godot Import Validation | *PENDING (Placeholder)* | — |
+| **Gate M4** | Production Assets, Audio Design, Contact Sheet, Manifest & Godot Import Validation | **PASS** | 0 |
 
 ---
 
@@ -159,6 +159,30 @@
 
 ---
 
-## Gate M4 — Production Assets, Audio Design & Manifest *(Placeholder — Pending Review)*
+## Gate M4 — Production Assets, Audio Design & Manifest
 
-*To be appended after Milestone 4 deliverables (`design/audio/*.md`, production PNGs/audio, `ASSET_MANIFEST.md`, `CONTACT_SHEET.png`, `validate_assets.py`, `godot_validate.ps1`) are ready for final QA sign-off.*
+**Verdict:** **PASS**
+
+### Verification Checklist & Direct Evidence
+1. **Independent Validation Commands (`SPEC.md:235-237`):**
+   - Executed `Set-Location 'D:\Rishab\CRYPT OF THE FORGOTTEN'; py tools\validate_assets.py` -> **exit code `0`**, output: `[PASS] Assets validated: 92 production asset(s), 4 concept asset(s) excluded from production counts.` *(Non-blocking Pillow 14 `DeprecationWarning` on `Image.Image.getdata` at `tools/validate_assets.py:245`.)*
+   - Executed `Set-Location 'D:\Rishab\CRYPT OF THE FORGOTTEN'; & '.\tools\godot_validate.ps1'` (without `-UpdateManifest`) -> **exit code `0`**, Godot `4.7.2.stable.official.ed1daf0bf` headless import reported `0` errors/warnings, output: `[PASS] Godot headless import succeeded (exit 0). Verified 92 production asset(s) with .import sidecars.`
+2. **Manifest & Disk Parity (`production/ASSET_MANIFEST.md`, `SPEC.md:192-195`):**
+   - Verified `production/ASSET_MANIFEST.md` registers all **96** non-sidecar/non-ignore asset files on disk with **0 byte-size mismatches**:
+     - **Concept (`4` files in `assets/concepts/`):** `CONCEPT_BIOMES.png`, `CONCEPT_BOSS_MALAKOR.png`, `CONCEPT_ENEMIES.png`, `CONCEPT_HERO.png` — all marked `concept`, excluded from production totals, protected by `assets/concepts/.gdignore`, with **`0` `.import` sidecars** in `assets/concepts/`.
+     - **Engine-Validated Production (`92` files):** `66` PNGs (`1` character, `6` enemies, `1` boss, `3` tilesets, `22` props/doors/traps, `18` items, `8` UI, `7` VFX) + `18` `.wav` SFX + `8` `.ogg` (`5` BGM + `3` Ambience). All `92` rows in `ASSET_MANIFEST.md` are `engine-validated` (`0` `production-ready` remaining) and all `92` `.import` sidecars exist on disk.
+   - Recursive `*.gd` check confirmed **0 GDScript files** in the workspace (zero premature gameplay code).
+3. **`.import` Sidecar & `project.godot` Audit (`SPEC.md:98,112-114`):**
+   - `project.godot:29-39`: Locks `default_texture_filter=0` (`Nearest`), `texture={"compress/mode": 0, "mipmaps/generate": false}`, and `oggvorbisstr={"loop": true}`.
+   - Sampled `.import` sidecars + automated sweep across all `92` `.import` files confirmed:
+     - `PLR_HERO.png.import` & `TS_CRYPT_STONE.png.import` (and all `66` PNGs): `importer="texture"`, `compress/mode=0`, `mipmaps/generate=false`.
+     - `BGM_TITLE.ogg.import` & `AMB_CRYPT_DRIP.ogg.import` (and all `8` OGGs): `importer="oggvorbisstr"`, `loop=true`.
+     - `SFX_SWORD_SWING.wav.import` (and all `18` WAVs): `importer="wav"`, `force/8_bit=false`, `max_rate_hz=44100`, `edit/loop_mode=0`, `compress/mode=2`.
+4. **Visual Inspection (`CONTACT_SHEET.png` & All 8 `production/previews/preview_*.png`):**
+   - Directly inspected `production/CONTACT_SHEET.png` and all 8 category strips (`preview_characters.png`, `preview_enemies.png`, `preview_bosses.png`, `preview_tilesets.png`, `preview_props.png`, `preview_items.png`, `preview_ui.png`, `preview_effects.png`) via `read_file`:
+     - Crisp pixel alignment, binary alpha transparency, consistent `1 px` `#120E18` tinted dark outlines, and `45°` top-left key lighting across characters, enemies, boss, items, props, and tilesets.
+     - Zero broken/empty animation frames (only `(0, 0)` of `UI_FONT_BITMAP` is blank, matching ASCII `0x20` Space), zero clipped weapons/arcs, zero label overlaps, and cohesive 16-bit dark-fantasy dungeon RPG aesthetic across Floors 1–3.
+5. **Audio Canonical IDs & Non-Developer Clarity (`SPEC.md:24,169-172`):**
+   - Verified all **26 canonical audio IDs** (`5` `BGM_*`, `3` `AMB_*`, `18` `SFX_*`) match `SPEC.md` Section 4.3 1-to-1 across `design/audio/AUDIO_BIBLE.md`, `design/audio/SOUND_INVENTORY.md`, `assets/audio/`, and `production/ASSET_MANIFEST.md` with exact byte-size parity.
+   - `AUDIO_BIBLE.md`, `SOUND_INVENTORY.md`, and `ASSET_MANIFEST.md` each open with a clear plain-English summary suitable for non-developer owner review.
+   - *Non-blocking observations (0 functional defects):* `design/audio/AUDIO_BIBLE.md:52` abbreviates `[importer_defaults]` key `oggvorbisstr` as `oggvorbis` in prose (`project.godot:33` uses exact `oggvorbisstr`); `design/audio/SOUND_INVENTORY.md:16-19` reflects pre-import `production-ready` snapshot notes while `production/ASSET_MANIFEST.md` carries the authoritative post-import `engine-validated` status.

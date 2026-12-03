@@ -30,7 +30,7 @@ texture={
 "compress/mode": 0,
 "mipmaps/generate": false
 }
-oggvorbis={
+oggvorbisstr={
 "loop": true
 }
 

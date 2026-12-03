@@ -134,7 +134,7 @@ def build_contact_sheet(png_entries: list[tuple[str, Path]], previews_dir: Path,
 
         # Per-category preview strip
         cols = min(4, max(1, len(cat_imgs)))
-        cell_w = max(im.width for _, im in cat_imgs) + 24
+        cell_w = max(140, max(im.width for _, im in cat_imgs) + 24)
         cell_h = max(im.height for _, im in cat_imgs) + 32
         rows = math.ceil(len(cat_imgs) / cols)
         strip = Image.new("RGBA", (cols * cell_w + 16, rows * cell_h + 16), (22, 20, 30, 255))
@@ -204,7 +204,7 @@ def main() -> int:
     for file_path in sorted(args.assets_dir.rglob("*")):
         if not file_path.is_file():
             continue
-        if file_path.suffix.lower() in IGNORED_SUFFIXES:
+        if file_path.name == ".gdignore" or file_path.suffix.lower() in IGNORED_SUFFIXES:
             continue
         rel = file_path.as_posix()
         if rel not in manifest_rows:
