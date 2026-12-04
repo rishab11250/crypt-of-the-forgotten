@@ -1,14 +1,14 @@
 # Milestone Tracker — *Crypt of the Forgotten*
 
-**Scope:** Pre-Production (M0–M4) & Milestone 5 Vertical Slice Design  
-**Last Updated:** 2026-12-03 (Milestone 5 QA Passed & Audited — Ready for M6 GDScript Upon Owner Authorization)  
+**Scope:** Pre-Production (M0–M4), M5 Vertical Slice Design & M6 Vertical Slice Gameplay Implementation  
+**Last Updated:** 2026-12-04 (Milestone 6 QA Passed & Audited — Stopping at Milestone 6 Approval Gate)  
 **Workspace:** `D:\Rishab\CRYPT OF THE FORGOTTEN`
 
 ---
 
 ## Executive Progress Snapshot (At a Glance)
 
-> **For the Game Owner:** Pre-Production (Milestones 0 through 4) and **Milestone 5 (Vertical Slice Design for `R09`: *Sunken Cistern*)** have passed all QA/Critic gates (`Gate M5: PASS` in `production/QA_GATE_REVIEWS.md`) and the Independent Success Audit (`APPROVED FOR MILESTONE 5 COMPLETION` in `production/SUCCESS_AUDIT.md`). All design blueprints, M4 cleanup fixes, Godot `4.7.2.stable` `.tres` resources, the declarative `R09_SunkenCistern.tscn` scene, and `VERTICAL_SLICE_PREVIEW.png` are verified with **`0` `.gd` scripts**, ready for **Milestone 6 (M6) GDScript implementation** upon owner authorization.
+> **For the Game Owner:** Pre-Production (Milestones 0 through 4), **Milestone 5 (Vertical Slice Design for `R09`: *Sunken Cistern*)**, and **Milestone 6 (Playable Vertical Slice Gameplay Implementation for `R09`: *Sunken Cistern*)** have all passed verification: Gate 1 (`8/8` checks, `125/125` runtime assertions across all 8 test groups, `0` GDScript errors, `0` warnings, and `0` ObjectDB/Resource leaks), Gate 2 QA/Critic (`Gate M6: PASS` in `production/QA_GATE_REVIEWS.md`) & Empirical Challenger (`0` defects remaining after the `player_hero.gd` guard-arc regression fix), and the Independent Success Audit (`APPROVED FOR MILESTONE 6 COMPLETION` in `production/SUCCESS_AUDIT.md`). Both Windows x64 Release and Debug exports have been rebuilt and smoke-tested cleanly, `README.md` remains untouched, and full 20-room dungeon gameplay remains intentionally deferred until your approval at this Milestone 6 gate.
 
 | Stage | Milestone Name | Current Status | Owner | Summary of Verified Deliverables |
 | :--- | :--- | :--- | :--- | :--- |
@@ -20,6 +20,7 @@
 | **M4** | Production Assets, Audio & Manifest | `QA PASSED` | Audio Designer / Asset Artists A & B / Technical Director | `design/audio/` (2 docs), **92** `engine-validated` production assets (`66` pixel-art PNGs across 8 folders + `18` `.wav` SFX + `8` `.ogg` BGM/ambience), `4` `concept` sheets excluded from production counts, `production/ASSET_MANIFEST.md`, `CONTACT_SHEET.png`, `previews/*.png`, `validate_assets.py` (exit `0`), and `godot_validate.ps1` (`92` `.import` sidecars, exit `0`). |
 | **Gate** | Final Pre-Production Gate | `APPROVED & SIGNED OFF` | QA/Critic, Challenger, Success Auditor, Creative Director | `production/QA_GATE_REVIEWS.md` (`Pre-M0`–`M4` all `PASS`), `production/SUCCESS_AUDIT.md` (`APPROVED FOR PRE-PRODUCTION GATE`), `production/PREPRODUCTION_GATE_PACKAGE.md`, owner approval received (`2026-12-03`). |
 | **M5** | Vertical Slice Design (`R09` *Sunken Cistern*) | `QA PASSED` | Creative Director, Designers, Art/Audio/Tech Directors | `design/VERTICAL_SLICE_SPEC.md`, `DECISIONS.md` §6, M4 cleanups (`R09` SW moat `(1..2,9)` & `(5..6,13)`, `PROGRESSION.md` `271` Gold, `AUDIO_BIBLE.md`/`SOUND_INVENTORY.md`, `render_map_preview.py`, `validate_assets.py`), `default_bus_layout.tres`, `TS_FLOODED_RELIQUARY.tres`, `10` `resources/animations/*.tres`, `scenes/vertical_slice/R09_SunkenCistern.tscn`, `production/VERTICAL_SLICE_PREVIEW.png`, `tools/validate_vertical_slice.py`, `Gate M5: PASS`, `APPROVED FOR MILESTONE 5 COMPLETION`, **`0` `.gd` scripts**. |
+| **M6** | Vertical Slice Gameplay Implementation (`R09` *Sunken Cistern*) | `QA PASSED` | Creative Director, Core/Combat/Enemy/UI/Scene Implementers, QA/Critic, Challenger, Success Auditor | Playable `R09` vertical slice (`project.godot`, `17` GDScript files under `scripts/`, `R09_SunkenCistern.tscn` wiring), Gate 1 `8/8` checks (`validate_vertical_slice.py` `13/13`, `tests/run_m6_tests.gd` `125/125` assertions, `0` errors/warnings/leaks), rebuilt Windows x64 exports + `--quit-after 3` OpenGL `3.3.0` smoke pass, `Gate M6: PASS`, Challenger `5B6` guard-arc regression verified (`0` defects), `APPROVED FOR MILESTONE 6 COMPLETION`, `README.md` untouched. |
 
 ---
 
@@ -87,3 +88,37 @@
 - **QA Sign-off & Success Audit:**
   - `production/QA_GATE_REVIEWS.md`: **`Gate M5: PASS`** (`0` defects; automated checks, Godot `4.7.2.stable` headless scene load, and visual inspection of `VERTICAL_SLICE_PREVIEW.png` & map previews verified).
   - `production/SUCCESS_AUDIT.md`: **`APPROVED FOR MILESTONE 5 COMPLETION`** (`0` `.gd` scripts, `0` Godot errors/warnings, ready for Milestone 6 GDScript implementation upon owner authorization).
+
+### Milestone 6 — Vertical Slice Gameplay Implementation (`R09` *Sunken Cistern*) (`QA PASSED`)
+- **`project.godot` & Global Configuration:**
+  - `run/main_scene="res://scenes/vertical_slice/R09_SunkenCistern.tscn"` (`gl_compatibility`, `320 × 240` viewport / `1280 × 960` integer `4×` window).
+  - `[autoload]` singletons: `GameState` (`*res://scripts/autoload/game_state.gd`) and `AudioManager` (`*res://scripts/autoload/audio_manager.gd`), with zero colliding `class_name` declarations.
+  - `[layer_names]` 8 `2d_physics` layers (`world_solid`, `player_body`, `enemy_body`, `player_hitbox`, `player_hurtbox`, `enemy_hitbox`, `enemy_hurtbox`, `interactable`) and 12 `[input]` bindings (`move_up`, `move_down`, `move_left`, `move_right`, `attack`, `lantern_flare`, `dodge`, `guard`, `interact`, `use_herb`, `pause`, `restart`).
+- **Playable GDScript Systems (`17` files under `scripts/`) & Scene Wiring:**
+  - `scripts/autoload/`: `game_state.gd`, `audio_manager.gd` (`14` `R09` `SFX_*.wav` cues + bus ducking).
+  - `scripts/audio/`: `room_audio_controller.gd` (`BGM_FLOOR2_RELIQUARY` & `AMB_CRYPT_DRIP` lifecycle with leak-free teardown).
+  - `scripts/vfx/`: `vfx_oneshot.gd` (`VFXOneShot` spawner + `VFX_HEAL_GLOW` `SpriteFrames` cache).
+  - `scripts/combat/`: `projectile.gd` (`arrow_projectile` & `dart_projectile`, `world_solid`/player resolution, single-consume parry reflection at `140 px/s` for `4` dmg).
+  - `scripts/player/`: `player_hero.gd` (`96 px/s` 8-way movement, `DODGE_ROLL` `25 STA` / `0.18s` i-frames, `ATTACK` `2` dmg / `+2 MP`, `CHARGE_HOLD` -> `SPIN_ATTACK` `30 STA` `3` dmg / `+4 MP` + `< 30 STA` slash fallback, `LANTERN_FLARE` `15 MP` `2` Fire dmg / `4` vs slime, `GUARD` `15 STA` frontal arc block / `< 15 STA` `GUARD_BREAK` / `0.18s` parry, Toxin & `CON_ANTIDOTE_HERB` `15.0s` immunity, `DEAD` checkpoint respawn).
+  - `scripts/enemies/`: `enemy_slime_ooze.gd` (`6 HP`, patrol/chase/telegraph/lunge/recover, `2×` Fire weakness, Toxin contact, drops) and `enemy_bone_archer.gd` (`4 HP`, `< 40 px` retreat, `0.65s` telegraph, `140 px/s` arrow, drops).
+  - `scripts/traps/`: `trap_dart_wall.gd` (`2.20s` fixed idle/warning/fire cadence firing `140 px/s` `2 HP` darts).
+  - `scripts/props/`: `pickup_item.gd`, `prop_lever_switch.gd`, `prop_chest_wood.gd`, `prop_urn.gd`, `door_wood_open.gd`, `door_secret_wall.gd` (`36 px` shimmer, shatter, `R13` vault `SHD_IRON_BUCKLER` stub).
+  - `scripts/ui/`: `hud_controller.gd` (Hearts, Stamina bar + `#EB4B56` guard-break flash, Mana crystals, 3 Equipment slots, `UI_FONT_BITMAP` `KeyGlyph_*`/`GoldGlyph_*`, `ToxinBadge`, `PROCESS_MODE_ALWAYS` `StatusBanner`).
+  - `scripts/rooms/`: `r09_sunken_cistern.gd` (`BridgeLayer` + `GroundLayer` `Vector2i(0,4)` swap, `Camera2D` `[-24.0, 0.0]` clamp, signal wiring, `R08`/`R13` slice boundary transitions, `KEY_ESCAPE` pause & `KEY_R` restart).
+  - `scenes/vertical_slice/R09_SunkenCistern.tscn`: attached scripts and export properties strictly onto existing M5 nodes while preserving all `25` `REQUIRED_SCENE_NODES` paths.
+- **Automated Verification (`8/8` Gate 1 Checks, `0` Errors/Warnings/Leaks):**
+  - `py tools/validate_levels.py --input design/levels/dungeon_data.json` -> exit `0` (`20/20` rooms `R01`–`R20`, canonical IDs, item-gated BFS passed).
+  - `py tools/validate_assets.py` -> exit `0` (`92` production assets, `4` concept assets excluded).
+  - `pwsh -NoProfile -File tools/godot_validate.ps1` -> exit `0` (`92` `.import` sidecars, `0` Godot errors; `resources/` & `scenes/boot_check.tscn` untouched).
+  - `py tools/validate_vertical_slice.py` -> exit `0` (`13/13` check groups passed, `0` errors).
+  - `Godot_v4.7.2-stable_win64_console.exe --headless --path "D:\Rishab\CRYPT OF THE FORGOTTEN" --quit` -> exit `0` (`0` errors/warnings/ObjectDB leaks).
+  - `Godot_v4.7.2-stable_win64_console.exe --headless --path "D:\Rishab\CRYPT OF THE FORGOTTEN" --script res://tests/run_m6_tests.gd` -> exit `0` (`125/125` runtime assertions across all 8 test groups, `0` errors/warnings/ObjectDB leaks).
+- **Rebuilt Windows x64 Exports & Live Smoke Verification:**
+  - Release: `exports/CryptOfTheForgotten_release.exe` (`109,268,480` B) + `CryptOfTheForgotten_release.pck` (`2,272,812` B) = `111,541,292` bytes (`106.3741 MiB`).
+  - Debug: `exports/CryptOfTheForgotten_debug.exe` (`103,176,704` B) + `CryptOfTheForgotten_debug.console.exe` (`188,928` B) + `CryptOfTheForgotten_debug.pck` (`2,272,812` B) = `105,638,444` bytes (`100.7447 MiB`).
+  - Live smoke launch: `exports\CryptOfTheForgotten_debug.console.exe --quit-after 3` -> exit `0` (`OpenGL API 3.3.0 NVIDIA 610.62 - Compatibility`, `0` runtime errors, `0` leaks).
+- **QA Gate, Empirical Challenger, Success Audit & Preservation:**
+  - `production/QA_GATE_REVIEWS.md`: **`Gate M6: PASS`**.
+  - Empirical Challenger: **`0` defects** after `scripts/player/player_hero.gd` guard-arc fix, with regression test `5B6` (`dot < 0` rear melee hit during frontal `_block_cooldown` NOT blocked) verified in `tests/run_m6_tests.gd` (`125/125` assertions).
+  - `production/SUCCESS_AUDIT.md`: **`APPROVED FOR MILESTONE 6 COMPLETION`**.
+  - `README.md` (`7bcc889`) preserved completely untouched (`git diff README.md` empty); full 20-room gameplay remains deferred pending owner authorization.

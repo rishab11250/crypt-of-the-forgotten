@@ -2,10 +2,10 @@
 
 **Reviewer:** Independent QA / Critic  
 **Workspace:** `D:\Rishab\CRYPT OF THE FORGOTTEN`  
-**Audit Authority:** `ORIGINAL_REQUEST.md` & `SPEC.md` (Pre-Production M0–M4 & Milestone 5 Vertical Slice Design)  
-**Last Updated:** 2026-12-03
+**Audit Authority:** `ORIGINAL_REQUEST.md` & `SPEC.md` (Pre-Production M0–M4, M5 Vertical Slice Design, & M6 Vertical Slice Gameplay Implementation)  
+**Last Updated:** 2026-12-04
 
-> **Owner Plain-English Summary:** Independent QA verifies that every milestone's real files, measured numbers, game rules, and IDs match the project plan without shortcuts, guesswork, or contradictions. All completed pre-production gates (**Pre-M0**, **M0**, **M1**, **M2**, **M3**, and **M4**) plus **Milestone 5 (`Gate M5` — Vertical Slice Design for `R09` *Sunken Cistern*)** **PASS** with zero blocking defects.
+> **Owner Plain-English Summary:** Independent QA verifies that every milestone's real files, measured numbers, game rules, and IDs match the project plan without shortcuts, guesswork, or contradictions. All completed pre-production gates (**Pre-M0**, **M0**, **M1**, **M2**, **M3**, and **M4**), **Milestone 5 (`Gate M5` — Vertical Slice Design for `R09` *Sunken Cistern*)**, and **Milestone 6 (`Gate M6` — Vertical Slice Gameplay Implementation for `R09` *Sunken Cistern*)** **PASS** with zero blocking defects.
 
 ---
 
@@ -20,6 +20,7 @@
 | **Gate M3** | Visual Development, Palette Lock (`art_spec.json`), & Concept Art | **PASS** | 0 |
 | **Gate M4** | Production Assets, Audio Design, Contact Sheet, Manifest & Godot Import Validation | **PASS** | 0 |
 | **Gate M5** | Vertical Slice Design (`R09` *Sunken Cistern*), M4 Cleanups, `.tres`/`.tscn` Wiring & Preview | **PASS** | 0 |
+| **Gate M6** | Vertical Slice Gameplay Implementation (`R09` *Sunken Cistern*), GDScript Systems, Tests & Windows Exports | **PASS** | 0 |
 
 ---
 
@@ -219,3 +220,34 @@
 5. **Visual Inspection (`read_file`):**
    - `production/VERTICAL_SLICE_PREVIEW.png` (`640×480`): accurately depicts `R09` at `Camera2D` `(0, -24)`, top `24 px` HUD, unobscured north `DOR_SECRET_WALL_N`, West-facing `PLR_HERO`, sealed SW moat at `(1..2,9)` + `(5..6,13)`, and `"BRIDGE"` lever callout.
    - `design/levels/previews/floor1_map.png`, `floor2_map.png`, `floor3_map.png`, `world_flow.png`: clean ASCII headers (`0` box glyphs), sealed `R09` SW moat visible in `floor2_map.png`, and zero box/edge overlaps in `world_flow.png`.
+
+---
+
+## Gate M6 — Vertical Slice Gameplay Implementation (R09 Sunken Cistern)
+
+**Verdict:** **PASS**
+
+### Verification Checklist & Direct Evidence
+1. **Regression & M6 Structural Validators:**
+   - `py tools/validate_levels.py --input design/levels/dungeon_data.json` -> exit `0` (`20/20` rooms `R01`–`R20`, canonical IDs, item-gated BFS passed).
+   - `py tools/validate_assets.py` -> exit `0` (`92` production assets, `4` concept sheets excluded).
+   - `py tools/validate_vertical_slice.py` -> exit `0` (`13` check groups passed, `0` errors; confirms `18` expected M6 `.gd` scripts, no colliding autoload `class_name` declarations, `project.godot` main scene / `GameState` & `AudioManager` autoloads / 8 physics layers / 12 input actions / `default_bus_layout.tres`, `25` required scene nodes, `15` attached scene scripts, `Camera2D` limits, `PLR_HERO` facing, `R09` SW moat isolation & bridge BFS, and all `43` `ExtResource` paths across `14` `.tres`/`.tscn` files).
+   - `git diff README.md` -> empty (`README.md` preserved untouched).
+2. **Godot `4.7.2.stable` Headless Runtime, Test Suite & Live Export Launch:**
+   - `Godot_v4.7.2-stable_win64_console.exe --headless --path "D:\Rishab\CRYPT OF THE FORGOTTEN" --quit` -> exit `0` (`0` errors, `0` warnings, `0` ObjectDB leaks).
+   - `Godot_v4.7.2-stable_win64_console.exe --headless --path "D:\Rishab\CRYPT OF THE FORGOTTEN" --script res://tests/run_m6_tests.gd` -> exit `0` (`[M6_TEST] Passed assertions: 125 | Failed assertions: 0`, `[PASS] All 8 Milestone 6 test groups passed cleanly.`, `0` errors/warnings/ObjectDB leaks).
+   - `exports\CryptOfTheForgotten_debug.console.exe --quit-after 3` -> exit `0` (`OpenGL API 3.3.0 NVIDIA 610.62 - Compatibility`, clean startup and exit).
+   - Measured `exports/` artifacts on disk (`04-12-2026 15:29`):
+     - `CryptOfTheForgotten_release.exe`: `109,268,480` bytes
+     - `CryptOfTheForgotten_release.pck`: `2,272,812` bytes
+     - `CryptOfTheForgotten_debug.exe`: `103,176,704` bytes
+     - `CryptOfTheForgotten_debug.console.exe`: `188,928` bytes
+     - `CryptOfTheForgotten_debug.pck`: `2,272,812` bytes
+3. **Cold-Start Review & Empirical Challenger Fixes Verified in Final Tree:**
+   - **`scripts/player/player_hero.gd` (`1041-1067`, `532-533`, `633`, `648`):** `_sync_from_gamestate()` and `_sync_gamestate_stats()` use `GameState`'s `sta`/`max_sta` and sync `toxin_active` / `poison_immune_timer`; `try_parry_or_block()` sets `_block_cooldown = 0.25` when `proj == null` on melee parry, preventing double `SFX_SHIELD_BLOCK`/`VFX_HIT_SPARK` triggers on `ENM_SLIME_OOZE` contact.
+   - **Gate 2 Empirical Challenger (`5B6`) Fix — `scripts/player/player_hero.gd` (`514-525`, `587-595`):** `try_parry_or_block()` evaluates the directional guard arc (`facing_dir.normalized().dot(to_src.normalized()) < 0.0`) before checking `_block_cooldown > 0.0`, and `take_damage()` delegates directly to `try_parry_or_block()` without bypassing the directional check during `_block_cooldown`, ensuring rear melee attacks (`dot < 0`) during a frontal block cooldown apply normal damage and Toxin instead of being silently absorbed.
+   - **`scripts/combat/projectile.gd` (`8`, `13`, `121-125`):** `MASK_UNREFLECTED = 145` (`1 | 16 | 128`) includes `GuardArc` (`128`), and `is_instance_of(player, PLAYER_HERO_SCRIPT)` restricts `GuardArc`/`Hurtbox` resolution strictly to `PlayerHero`.
+   - **`scripts/audio/room_audio_controller.gd` (`4`, `19-26`, `44-57`):** `STARTUP_DELAY_PROCESS_FRAMES = 4` defers `BGMPlayer.play()` / `AMBPlayer.play()` cleanly past immediate `--quit` exit while `_stop_playback()` clears streams on `_exit_tree()` and `NOTIFICATION_WM_CLOSE_REQUEST`.
+   - **`tests/run_m6_tests.gd` (`141`, `208-209`, `522-650`, `733-764`, `820-860`):** Uses canonical `&"KEY_IRON_CRYPT"`, waits 6 process frames for room audio startup, and verifies `125` real physics/scene assertions including `DODGE_ROLL`, `CHARGE_HOLD`->`SPIN_ATTACK` (`< 30 STA` slash fallback), `GUARD` block, `GUARD_BREAK` (`#EB4B56` flash), `5B6` rear melee regression during frontal `_block_cooldown`, `GuardArc` live `TRP_DART_WALL_W` parry, `DOR_WOOD_OPEN_E`, `DEAD` respawn, `KEY_ESCAPE` pause, and `KEY_R` restart.
+4. **Scope & Prohibited Technology Check:**
+   - Strictly scoped to `R09` (*Sunken Cistern*) vertical slice (`17` scripts under `scripts/` + `tests/run_m6_tests.gd`), pure GDScript, 2D only, `gl_compatibility`, zero prohibited technologies.

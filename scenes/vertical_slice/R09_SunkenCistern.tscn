@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="TileSet" path="res://resources/tilesets/TS_FLOODED_RELIQUARY.tres" id="1_tileset"]
 [ext_resource type="SpriteFrames" path="res://resources/animations/PLR_HERO.tres" id="2_plr_anim"]
@@ -20,6 +20,18 @@
 [ext_resource type="Texture2D" path="res://assets/ui/UI_FONT_BITMAP.png" id="18_font"]
 [ext_resource type="AudioStream" path="res://assets/audio/bgm/BGM_FLOOR2_RELIQUARY.ogg" id="19_bgm"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/AMB_CRYPT_DRIP.ogg" id="20_amb"]
+[ext_resource type="Script" path="res://scripts/rooms/r09_sunken_cistern.gd" id="21_r09_script"]
+[ext_resource type="Script" path="res://scripts/player/player_hero.gd" id="22_plr_script"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_slime_ooze.gd" id="23_slime_script"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_bone_archer.gd" id="24_archer_script"]
+[ext_resource type="Script" path="res://scripts/props/door_wood_open.gd" id="25_door_wood_script"]
+[ext_resource type="Script" path="res://scripts/props/door_secret_wall.gd" id="26_door_secret_script"]
+[ext_resource type="Script" path="res://scripts/props/prop_lever_switch.gd" id="27_lever_script"]
+[ext_resource type="Script" path="res://scripts/props/prop_chest_wood.gd" id="28_chest_script"]
+[ext_resource type="Script" path="res://scripts/props/prop_urn.gd" id="29_urn_script"]
+[ext_resource type="Script" path="res://scripts/traps/trap_dart_wall.gd" id="30_dart_trap_script"]
+[ext_resource type="Script" path="res://scripts/ui/hud_controller.gd" id="31_hud_script"]
+[ext_resource type="Script" path="res://scripts/audio/room_audio_controller.gd" id="32_room_audio_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_12x12"]
 size = Vector2(12, 12)
@@ -43,6 +55,7 @@ size = Vector2(16, 14)
 size = Vector2(14, 14)
 
 [node name="R09_SunkenCistern" type="Node2D"]
+script = ExtResource("21_r09_script")
 
 [node name="WorldRoot" type="Node2D" parent="."]
 
@@ -72,6 +85,7 @@ y_sort_enabled = true
 position = Vector2(296, 112)
 collision_layer = 2
 collision_mask = 1
+script = ExtResource("22_plr_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PLR_HERO"]
 sprite_frames = ExtResource("2_plr_anim")
@@ -86,6 +100,9 @@ shape = SubResource("RectangleShape2D_12x12")
 position = Vector2(88, 88)
 collision_layer = 4
 collision_mask = 1
+script = ExtResource("23_slime_script")
+patrol_start = Vector2(72, 88)
+patrol_end = Vector2(120, 88)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/ENM_SLIME_OOZE_A"]
 sprite_frames = ExtResource("3_slime_anim")
@@ -100,6 +117,9 @@ shape = SubResource("RectangleShape2D_12x10")
 position = Vector2(152, 184)
 collision_layer = 4
 collision_mask = 1
+script = ExtResource("23_slime_script")
+patrol_start = Vector2(136, 184)
+patrol_end = Vector2(184, 184)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/ENM_SLIME_OOZE_B"]
 sprite_frames = ExtResource("3_slime_anim")
@@ -114,6 +134,9 @@ shape = SubResource("RectangleShape2D_12x10")
 position = Vector2(232, 88)
 collision_layer = 4
 collision_mask = 1
+script = ExtResource("24_archer_script")
+patrol_start = Vector2(216, 88)
+patrol_end = Vector2(248, 88)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/ENM_BONE_ARCHER"]
 sprite_frames = ExtResource("4_archer_anim")
@@ -129,6 +152,7 @@ shape = SubResource("RectangleShape2D_12x12")
 position = Vector2(312, 112)
 collision_layer = 128
 collision_mask = 2
+script = ExtResource("25_door_wood_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/DOR_WOOD_OPEN_E"]
 texture = ExtResource("8_dor_wood")
@@ -142,6 +166,7 @@ shape = SubResource("RectangleShape2D_16x32")
 position = Vector2(160, 0)
 collision_layer = 1
 collision_mask = 0
+script = ExtResource("26_door_secret_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/DOR_SECRET_WALL_N"]
 texture = ExtResource("9_dor_secret")
@@ -156,6 +181,7 @@ shape = SubResource("RectangleShape2D_32x16")
 position = Vector2(152, 136)
 collision_layer = 128
 collision_mask = 2
+script = ExtResource("27_lever_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_LEVER_SWITCH"]
 texture = ExtResource("10_lever")
@@ -169,6 +195,7 @@ shape = SubResource("RectangleShape2D_16x16")
 position = Vector2(56, 184)
 collision_layer = 1
 collision_mask = 0
+script = ExtResource("28_chest_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_CHEST_WOOD"]
 texture = ExtResource("11_chest")
@@ -183,6 +210,9 @@ shape = SubResource("RectangleShape2D_16x14")
 position = Vector2(264, 184)
 collision_layer = 1
 collision_mask = 0
+script = ExtResource("29_urn_script")
+drop_item_id = &"CON_ANTIDOTE_HERB"
+drop_amount = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_URN_Herb"]
 texture = ExtResource("12_urn")
@@ -197,6 +227,9 @@ shape = SubResource("RectangleShape2D_12x12")
 position = Vector2(56, 216)
 collision_layer = 1
 collision_mask = 0
+script = ExtResource("29_urn_script")
+drop_item_id = &"CON_GOLD_COIN"
+drop_amount = 5
 
 [node name="Sprite2D" type="Sprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PRP_URN_Gold"]
 texture = ExtResource("12_urn")
@@ -235,6 +268,8 @@ autoplay = "flicker"
 position = Vector2(56, 72)
 collision_layer = 1
 collision_mask = 0
+script = ExtResource("30_dart_trap_script")
+fire_direction = Vector2(1, 0)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/TRP_DART_WALL_W"]
 sprite_frames = ExtResource("6_dart_anim")
@@ -248,6 +283,8 @@ shape = SubResource("RectangleShape2D_14x14")
 position = Vector2(264, 72)
 collision_layer = 1
 collision_mask = 0
+script = ExtResource("30_dart_trap_script")
+fire_direction = Vector2(-1, 0)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/TRP_DART_WALL_E"]
 sprite_frames = ExtResource("6_dart_anim")
@@ -295,6 +332,7 @@ limit_bottom = 240
 
 [node name="HUDLayer" type="CanvasLayer" parent="."]
 layer = 10
+script = ExtResource("31_hud_script")
 
 [node name="HUD_Backdrop" type="ColorRect" parent="HUDLayer"]
 offset_right = 320.0
@@ -534,6 +572,7 @@ region_enabled = true
 region_rect = Rect2(72, 8, 8, 8)
 
 [node name="AudioManager" type="Node" parent="."]
+script = ExtResource("32_room_audio_script")
 
 [node name="BGMPlayer" type="AudioStreamPlayer" parent="AudioManager"]
 stream = ExtResource("19_bgm")

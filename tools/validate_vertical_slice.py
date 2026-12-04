@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Crypt of the Forgotten — Milestone 5 Vertical Slice Validator
-Deterministic black-box validator for SPEC.md §6.3 structural & contract invariants.
+Crypt of the Forgotten — Vertical Slice Validator (M6 default, --m5 legacy mode)
+Deterministic black-box validator for SPEC.md structural & contract invariants.
 """
 
 from __future__ import annotations
@@ -70,6 +70,72 @@ RECT2_RE = re.compile(
 EXT_RES_VAL_RE = re.compile(r'^ExtResource\(\s*"([^"]+)"\s*\)$')
 SUB_RES_VAL_RE = re.compile(r'^SubResource\(\s*"([^"]+)"\s*\)$')
 GD_REF_RE = re.compile(r'\.gd(?:["\'\s\]\)]|$)', re.IGNORECASE)
+CLASS_NAME_RE = re.compile(r'^\s*class_name\s+([A-Za-z_][A-Za-z0-9_]*)\b', re.MULTILINE)
+
+EXPECTED_M6_SCRIPTS = [
+    "scripts/autoload/game_state.gd",
+    "scripts/autoload/audio_manager.gd",
+    "scripts/audio/room_audio_controller.gd",
+    "scripts/ui/hud_controller.gd",
+    "scripts/rooms/r09_sunken_cistern.gd",
+    "scripts/player/player_hero.gd",
+    "scripts/combat/projectile.gd",
+    "scripts/vfx/vfx_oneshot.gd",
+    "scripts/enemies/enemy_slime_ooze.gd",
+    "scripts/enemies/enemy_bone_archer.gd",
+    "scripts/traps/trap_dart_wall.gd",
+    "scripts/props/pickup_item.gd",
+    "scripts/props/prop_lever_switch.gd",
+    "scripts/props/prop_chest_wood.gd",
+    "scripts/props/prop_urn.gd",
+    "scripts/props/door_wood_open.gd",
+    "scripts/props/door_secret_wall.gd",
+    "tests/run_m6_tests.gd",
+]
+
+EXPECTED_PHYSICS_LAYERS = {
+    "2d_physics/layer_1": "world_solid",
+    "2d_physics/layer_2": "player_body",
+    "2d_physics/layer_3": "enemy_body",
+    "2d_physics/layer_4": "player_hitbox",
+    "2d_physics/layer_5": "player_hurtbox",
+    "2d_physics/layer_6": "enemy_hitbox",
+    "2d_physics/layer_7": "enemy_hurtbox",
+    "2d_physics/layer_8": "interactable",
+}
+
+EXPECTED_INPUT_ACTIONS = [
+    "move_up",
+    "move_down",
+    "move_left",
+    "move_right",
+    "attack",
+    "lantern_flare",
+    "dodge",
+    "guard",
+    "interact",
+    "use_herb",
+    "pause",
+    "restart",
+]
+
+EXPECTED_SCENE_SCRIPTS = {
+    "R09_SunkenCistern": "res://scripts/rooms/r09_sunken_cistern.gd",
+    "PLR_HERO": "res://scripts/player/player_hero.gd",
+    "ENM_SLIME_OOZE_A": "res://scripts/enemies/enemy_slime_ooze.gd",
+    "ENM_SLIME_OOZE_B": "res://scripts/enemies/enemy_slime_ooze.gd",
+    "ENM_BONE_ARCHER": "res://scripts/enemies/enemy_bone_archer.gd",
+    "DOR_WOOD_OPEN_E": "res://scripts/props/door_wood_open.gd",
+    "DOR_SECRET_WALL_N": "res://scripts/props/door_secret_wall.gd",
+    "PRP_LEVER_SWITCH": "res://scripts/props/prop_lever_switch.gd",
+    "PRP_CHEST_WOOD": "res://scripts/props/prop_chest_wood.gd",
+    "PRP_URN_Herb": "res://scripts/props/prop_urn.gd",
+    "PRP_URN_Gold": "res://scripts/props/prop_urn.gd",
+    "TRP_DART_WALL_W": "res://scripts/traps/trap_dart_wall.gd",
+    "TRP_DART_WALL_E": "res://scripts/traps/trap_dart_wall.gd",
+    "HUDLayer": "res://scripts/ui/hud_controller.gd",
+    "AudioManager": "res://scripts/audio/room_audio_controller.gd",
+}
 
 
 def get_png_size(path: Path) -> tuple[int, int]:
@@ -272,20 +338,48 @@ def bfs_grid_reachable(
     return visited
 
 
-def validate(project_root: Path) -> tuple[list[str], list[str]]:
+def validate(project_root: Path, legacy_m5: bool = False) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     passes: list[str] = []
 
-    # 1. Zero .gd files anywhere in project_root
-    gd_files = sorted(
-        p.relative_to(project_root).as_posix()
-        for p in project_root.rglob("*")
-        if p.is_file() and p.suffix.lower() == ".gd"
-    )
-    if gd_files:
-        errors.append(f"Found {len(gd_files)} forbidden .gd file(s): {', '.join(gd_files)}")
+    # 1. GDScript presence / M5 zero-.gd check
+    if legacy_m5:
+        gd_files = sorted(
+            p.relative_to(project_root).as_posix()
+            for p in project_root.rglob("*")
+            if p.is_file() and p.suffix.lower() == ".gd"
+        )
+        if gd_files:
+            errors.append(f"Found {len(gd_files)} forbidden .gd file(s): {', '.join(gd_files)}")
+        else:
+            passes.append("Zero .gd scripts found across workspace (0)")
     else:
-        passes.append("Zero .gd scripts found across workspace (0)")
+        missing_scripts = [
+            rel for rel in EXPECTED_M6_SCRIPTS if not (project_root / rel).is_file()
+        ]
+        if missing_scripts:
+            errors.append(
+                f"Missing expected M6 GDScript file(s): {', '.join(missing_scripts)}"
+            )
+        else:
+            passes.append(f"All {len(EXPECTED_M6_SCRIPTS)} expected M6 GDScript files exist on disk")
+
+        # Autoloads must not declare colliding class_name GameState / AudioManager
+        autoload_collision_ok = True
+        for rel, forbidden_cls in (
+            ("scripts/autoload/game_state.gd", "GameState"),
+            ("scripts/autoload/audio_manager.gd", "AudioManager"),
+        ):
+            p = project_root / rel
+            if p.is_file():
+                m = CLASS_NAME_RE.search(p.read_text(encoding="utf-8"))
+                if m and m.group(1) == forbidden_cls:
+                    errors.append(
+                        f"{rel} declares colliding 'class_name {forbidden_cls}' (forbidden for autoload singleton)"
+                    )
+                    autoload_collision_ok = False
+        if autoload_collision_ok:
+            passes.append("Autoload scripts avoid colliding class_name GameState/AudioManager declarations")
 
     # 2. project.godot checks
     proj_godot = project_root / "project.godot"
@@ -298,9 +392,14 @@ def validate(project_root: Path) -> tuple[list[str], list[str]]:
         main_scene = unquote_godot_str(app_sec.get("run/main_scene", ""))
         bus_layout = unquote_godot_str(audio_sec.get("buses/default_bus_layout", ""))
         proj_ok = True
-        if main_scene != "res://scenes/boot_check.tscn":
+        expected_main = (
+            "res://scenes/boot_check.tscn"
+            if legacy_m5
+            else "res://scenes/vertical_slice/R09_SunkenCistern.tscn"
+        )
+        if main_scene != expected_main:
             errors.append(
-                f"project.godot [application] run/main_scene={main_scene!r} (expected 'res://scenes/boot_check.tscn')"
+                f"project.godot [application] run/main_scene={main_scene!r} (expected {expected_main!r})"
             )
             proj_ok = False
         if bus_layout != "res://resources/audio/default_bus_layout.tres":
@@ -309,8 +408,45 @@ def validate(project_root: Path) -> tuple[list[str], list[str]]:
                 "(expected 'res://resources/audio/default_bus_layout.tres')"
             )
             proj_ok = False
+
+        if not legacy_m5:
+            autoload_sec = sections.get("autoload", {})
+            expected_autoloads = {
+                "GameState": "*res://scripts/autoload/game_state.gd",
+                "AudioManager": "*res://scripts/autoload/audio_manager.gd",
+            }
+            for al_name, al_target in expected_autoloads.items():
+                actual_al = unquote_godot_str(autoload_sec.get(al_name, ""))
+                if actual_al != al_target:
+                    errors.append(
+                        f"project.godot [autoload] {al_name}={actual_al!r} (expected {al_target!r})"
+                    )
+                    proj_ok = False
+
+            layer_sec = sections.get("layer_names", {})
+            for lkey, lval in EXPECTED_PHYSICS_LAYERS.items():
+                actual_layer = unquote_godot_str(layer_sec.get(lkey, ""))
+                if actual_layer != lval:
+                    errors.append(
+                        f"project.godot [layer_names] {lkey}={actual_layer!r} (expected {lval!r})"
+                    )
+                    proj_ok = False
+
+            input_sec = sections.get("input", {})
+            missing_actions = [act for act in EXPECTED_INPUT_ACTIONS if act not in input_sec]
+            if missing_actions:
+                errors.append(
+                    f"project.godot [input] missing required action(s): {', '.join(missing_actions)}"
+                )
+                proj_ok = False
+
         if proj_ok:
-            passes.append("project.godot preserves boot_check.tscn and wires default_bus_layout.tres")
+            if legacy_m5:
+                passes.append("project.godot preserves boot_check.tscn and wires default_bus_layout.tres")
+            else:
+                passes.append(
+                    "project.godot validated (R09_SunkenCistern.tscn main_scene, GameState/AudioManager autoloads, 8 physics layers, 12 input actions, default_bus_layout.tres)"
+                )
 
     # 3. UI_FONT_BITMAP.png.import importer="texture"
     font_import = project_root / "assets/ui/UI_FONT_BITMAP.png.import"
@@ -616,14 +752,16 @@ def validate(project_root: Path) -> tuple[list[str], list[str]]:
         if sc["header_type"] != "gd_scene" or sc["header_attrs"].get("format") != "3":
             errors.append("R09_SunkenCistern.tscn must be [gd_scene ... format=3]")
             sc_ok = False
-        if GD_REF_RE.search(raw_scene):
-            errors.append("R09_SunkenCistern.tscn contains forbidden .gd script reference")
-            sc_ok = False
-        for n in sc["nodes"]:
-            if "script" in n["props"]:
-                errors.append(f"R09_SunkenCistern.tscn node '{n['attrs'].get('name')}' has forbidden script property")
+        if legacy_m5:
+            if GD_REF_RE.search(raw_scene):
+                errors.append("R09_SunkenCistern.tscn contains forbidden .gd script reference")
                 sc_ok = False
+            for n in sc["nodes"]:
+                if "script" in n["props"]:
+                    errors.append(f"R09_SunkenCistern.tscn node '{n['attrs'].get('name')}' has forbidden script property")
+                    sc_ok = False
 
+        scene_ext_by_id = {e.get("id", ""): e.get("path", "") for e in sc["ext_resources"]}
         nodes_by_name: dict[str, dict] = {}
         nodes_by_key: dict[tuple[str | None, str], dict] = {}
         for n in sc["nodes"]:
@@ -632,6 +770,37 @@ def validate(project_root: Path) -> tuple[list[str], list[str]]:
             if nname:
                 nodes_by_name[nname] = n
                 nodes_by_key[(nparent, nname)] = n
+
+        if not legacy_m5:
+            for n in sc["nodes"]:
+                s_val = n["props"].get("script")
+                if s_val:
+                    sm = EXT_RES_VAL_RE.match(s_val)
+                    if not sm or sm.group(1) not in scene_ext_by_id:
+                        errors.append(
+                            f"R09_SunkenCistern.tscn node '{n['attrs'].get('name')}' has unresolved script={s_val!r}"
+                        )
+                        sc_ok = False
+                    else:
+                        sp = scene_ext_by_id[sm.group(1)]
+                        if not sp.startswith("res://") or not (project_root / sp[6:]).is_file():
+                            errors.append(
+                                f"R09_SunkenCistern.tscn node '{n['attrs'].get('name')}' script does not exist on disk: {sp}"
+                            )
+                            sc_ok = False
+
+            for node_name, expected_script in EXPECTED_SCENE_SCRIPTS.items():
+                node = nodes_by_name.get(node_name)
+                if not node:
+                    continue
+                s_val = node["props"].get("script", "")
+                sm = EXT_RES_VAL_RE.match(s_val)
+                actual_script = scene_ext_by_id.get(sm.group(1), "") if sm else ""
+                if actual_script != expected_script:
+                    errors.append(
+                        f"R09_SunkenCistern.tscn node '{node_name}' script={actual_script!r} (expected {expected_script!r})"
+                    )
+                    sc_ok = False
 
         for req_name, exp_parent in REQUIRED_SCENE_NODES.items():
             if req_name not in nodes_by_name:
@@ -716,9 +885,14 @@ def validate(project_root: Path) -> tuple[list[str], list[str]]:
                 sc_ok = False
 
         if sc_ok:
-            passes.append(
-                f"scenes/vertical_slice/R09_SunkenCistern.tscn validated ({len(REQUIRED_SCENE_NODES)} required nodes, 0 .gd scripts, Camera2D, door coordinates & PLR_HERO idle_side flip_h=true)"
-            )
+            if legacy_m5:
+                passes.append(
+                    f"scenes/vertical_slice/R09_SunkenCistern.tscn validated ({len(REQUIRED_SCENE_NODES)} required nodes, 0 .gd scripts, Camera2D, door coordinates & PLR_HERO idle_side flip_h=true)"
+                )
+            else:
+                passes.append(
+                    f"scenes/vertical_slice/R09_SunkenCistern.tscn validated ({len(REQUIRED_SCENE_NODES)} required nodes, {len(EXPECTED_SCENE_SCRIPTS)} M6 scripts attached, Camera2D, door coordinates & PLR_HERO idle_side flip_h=true)"
+                )
 
     # dungeon_data.json R09 rows 9 & 13 sealed moat + BFS isolation regression test
     dungeon_path = project_root / "design/levels/dungeon_data.json"
@@ -809,7 +983,7 @@ def validate(project_root: Path) -> tuple[list[str], list[str]]:
     for rf in res_files:
         rel_rf = rf.relative_to(project_root).as_posix()
         txt = rf.read_text(encoding="utf-8")
-        if GD_REF_RE.search(txt):
+        if legacy_m5 and GD_REF_RE.search(txt):
             errors.append(f"{rel_rf} contains forbidden .gd reference")
             ext_ok = False
         parsed = parse_godot_text(rf)
@@ -833,13 +1007,18 @@ def validate(project_root: Path) -> tuple[list[str], list[str]]:
 def main() -> int:
     default_root = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(
-        description="Validate Milestone 5 Vertical Slice deliverables against SPEC.md §6.3."
+        description="Validate Vertical Slice deliverables (M6 default, --m5 legacy mode)."
     )
     parser.add_argument(
         "--project-root",
         type=Path,
         default=default_root,
         help="Path to the Godot project root (defaults to repo root).",
+    )
+    parser.add_argument(
+        "--m5",
+        action="store_true",
+        help="Run legacy Milestone 5 scriptless checks instead of Milestone 6 checks.",
     )
     args = parser.parse_args()
     project_root = args.project_root.resolve()
@@ -848,7 +1027,7 @@ def main() -> int:
         print(f"[FAIL] Project root directory not found: {project_root}", file=sys.stderr)
         return 1
 
-    passes, errors = validate(project_root)
+    passes, errors = validate(project_root, legacy_m5=args.m5)
 
     for p in passes:
         print(f"[PASS] {p}")
