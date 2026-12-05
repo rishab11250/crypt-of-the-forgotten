@@ -1,0 +1,89 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/rooms/dungeon_controller.gd" id="1_dungeon_ctrl"]
+[ext_resource type="TileSet" path="res://resources/tilesets/TS_CRYPT_STONE.tres" id="2_ts_crypt"]
+[ext_resource type="TileSet" path="res://resources/tilesets/TS_FLOODED_RELIQUARY.tres" id="3_ts_reliquary"]
+[ext_resource type="Script" path="res://scripts/player/player_hero.gd" id="4_plr_script"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/PLR_HERO.tres" id="5_plr_anim"]
+[ext_resource type="Script" path="res://scripts/ui/hud_controller.gd" id="6_hud_script"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="7_pause_script"]
+[ext_resource type="Script" path="res://scripts/ui/shrine_menu.gd" id="8_shrine_script"]
+[ext_resource type="Script" path="res://scripts/ui/lore_popup.gd" id="9_lore_script"]
+[ext_resource type="Script" path="res://scripts/ui/game_over_overlay.gd" id="10_gameover_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_12x12"]
+size = Vector2(12, 12)
+
+[node name="DungeonGame" type="Node2D"]
+script = ExtResource("1_dungeon_ctrl")
+
+[node name="WorldRoot" type="Node2D" parent="."]
+
+[node name="ActiveRoom" type="Node2D" parent="WorldRoot"]
+
+[node name="GroundLayer" type="TileMapLayer" parent="WorldRoot/ActiveRoom"]
+z_index = 0
+tile_set = ExtResource("2_ts_crypt")
+
+[node name="BridgeLayer" type="TileMapLayer" parent="WorldRoot/ActiveRoom"]
+visible = false
+z_index = 1
+tile_set = ExtResource("3_ts_reliquary")
+
+[node name="WallDecalLayer" type="TileMapLayer" parent="WorldRoot/ActiveRoom"]
+z_index = 1
+tile_set = ExtResource("2_ts_crypt")
+
+[node name="YSortEntities" type="Node2D" parent="WorldRoot/ActiveRoom"]
+z_index = 2
+y_sort_enabled = true
+
+[node name="PLR_HERO" type="CharacterBody2D" parent="WorldRoot/ActiveRoom/YSortEntities"]
+position = Vector2(120, 136)
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("4_plr_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="WorldRoot/ActiveRoom/YSortEntities/PLR_HERO"]
+sprite_frames = ExtResource("5_plr_anim")
+animation = &"idle_down"
+autoplay = "idle_down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WorldRoot/ActiveRoom/YSortEntities/PLR_HERO"]
+shape = SubResource("RectangleShape2D_12x12")
+
+[node name="WallCapLayer" type="TileMapLayer" parent="WorldRoot/ActiveRoom"]
+z_index = 10
+tile_set = ExtResource("2_ts_crypt")
+
+[node name="LightingVFXLayer" type="Node2D" parent="WorldRoot/ActiveRoom"]
+z_index = 15
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(-32, -36)
+anchor_mode = 0
+enabled = true
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("6_hud_script")
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+layer = 20
+visible = false
+script = ExtResource("7_pause_script")
+
+[node name="ShrineMenu" type="CanvasLayer" parent="."]
+layer = 21
+visible = false
+script = ExtResource("8_shrine_script")
+
+[node name="LorePopup" type="CanvasLayer" parent="."]
+layer = 22
+visible = false
+script = ExtResource("9_lore_script")
+
+[node name="GameOverOverlay" type="CanvasLayer" parent="."]
+layer = 23
+visible = false
+script = ExtResource("10_gameover_script")

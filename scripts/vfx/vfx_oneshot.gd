@@ -1,6 +1,7 @@
 class_name VFXOneShot
 extends RefCounted
 
+const HEAL_GLOW_TRES_PATH := "res://resources/animations/VFX_HEAL_GLOW.tres"
 const HEAL_GLOW_TEXTURE_PATH := "res://assets/effects/VFX_HEAL_GLOW.png"
 const HEAL_GLOW_FRAME_COUNT := 6
 const HEAL_GLOW_FRAME_SIZE := 32
@@ -51,6 +52,12 @@ static func spawn(
 static func get_heal_glow_frames() -> SpriteFrames:
 	if _heal_glow_frames != null:
 		return _heal_glow_frames
+
+	if ResourceLoader.exists(HEAL_GLOW_TRES_PATH):
+		var loaded := load(HEAL_GLOW_TRES_PATH) as SpriteFrames
+		if loaded != null:
+			_heal_glow_frames = loaded
+			return _heal_glow_frames
 
 	var texture := load(HEAL_GLOW_TEXTURE_PATH) as Texture2D
 	if texture == null:

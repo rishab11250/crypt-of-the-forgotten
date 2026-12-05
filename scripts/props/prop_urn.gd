@@ -1,10 +1,12 @@
 class_name PropUrn
 extends StaticBody2D
 
+const URN_TEXTURE := preload("res://assets/props/PRP_URN.png")
 const DUST_PUFF_FRAMES := preload("res://resources/animations/VFX_DUST_PUFF.tres")
 
 @export var drop_item_id: StringName = &""
 @export var drop_amount: int = 1
+@export var flag_name: StringName = &""
 
 var broken: bool = false
 var _sprite: Sprite2D = null
@@ -16,8 +18,30 @@ var _hurtbox_collider: CollisionShape2D = null
 func _ready() -> void:
 	collision_layer = 1
 	collision_mask = 0
+	_ensure_nodes()
+
+
+func _ensure_nodes() -> void:
 	_sprite = get_node_or_null("Sprite2D") as Sprite2D
+	if _sprite == null:
+		_sprite = Sprite2D.new()
+		_sprite.name = "Sprite2D"
+		add_child(_sprite)
+	if _sprite.texture == null:
+		_sprite.texture = URN_TEXTURE
+	_sprite.region_enabled = true
+	_sprite.region_rect = Rect2(16, 0, 16, 16) if broken else Rect2(0, 0, 16, 16)
+
 	_body_collider = get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if _body_collider == null:
+		_body_collider = CollisionShape2D.new()
+		_body_collider.name = "CollisionShape2D"
+		_body_collider.position = Vector2(0.0, 1.0)
+		var bshape := RectangleShape2D.new()
+		bshape.size = Vector2(12.0, 12.0)
+		_body_collider.shape = bshape
+		add_child(_body_collider)
+
 	_ensure_hurtbox()
 
 
@@ -69,6 +93,21 @@ func take_damage(_amount: int = 1, _source_pos: Vector2 = Vector2.ZERO, _damage_
 	return true
 
 
+func set_broken_silent() -> void:
+	broken = true
+	_ensure_nodes()
+	if _sprite != null:
+		_sprite.region_enabled = true
+		_sprite.region_rect = Rect2(16, 0, 16, 16)
+	if _body_collider != null:
+		_body_collider.disabled = true
+	if _hurtbox != null:
+		_hurtbox.monitoring = false
+		_hurtbox.monitorable = false
+	if _hurtbox_collider != null:
+		_hurtbox_collider.disabled = true
+
+
 func _spawn_dust_puff() -> void:
 	var vfx_script := load("res://scripts/vfx/vfx_oneshot.gd")
 	if vfx_script != null and vfx_script.has_method(&"spawn"):
@@ -83,7 +122,7 @@ func _spawn_drop() -> void:
 		return
 	var pickup: Area2D = pickup_script.new()
 	pickup.position = position
-	pickup.setup(drop_item_id, drop_amount)
+	pickup.setup(drop_item_id, drop_amount, flag_name)
 	var parent_node := get_parent()
 	if parent_node != null:
 		parent_node.add_child.call_deferred(pickup)

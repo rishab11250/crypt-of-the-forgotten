@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/victory_screen.gd" id="1_victory_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/UI_FRAME_PANEL.png" id="2_frame_panel"]
+
+[node name="VictoryScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 320.0
+offset_bottom = 240.0
+script = ExtResource("1_victory_script")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 320.0
+offset_bottom = 240.0
+mouse_filter = 2
+color = Color(0.0705882, 0.054902, 0.0941176, 1)
+
+[node name="AppraisalPanel" type="NinePatchRect" parent="."]
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 300.0
+offset_bottom = 226.0
+texture = ExtResource("2_frame_panel")
+patch_margin_left = 16
+patch_margin_top = 16
+patch_margin_right = 16
+patch_margin_bottom = 16

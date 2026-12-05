@@ -6,6 +6,8 @@ signal stamina_changed(current_sta: float, max_sta: float)
 signal mana_changed(current_mp: int, max_mp: int)
 signal toxin_state_changed(active: bool, immune_remaining: float)
 signal guard_broken()
+signal player_died()
+signal push_block_contact(block: Node, dir: Vector2)
 
 enum State {
 	IDLE,
@@ -31,6 +33,7 @@ const ROLL_IFRAMES_CLOAK := 0.26
 const ROLL_COST := 25.0
 
 const ATTACK_DURATION := 0.28
+const LONGSWORD_ATTACK_DURATION := 0.26
 const ATTACK_ACTIVE_WINDOW := 0.14
 const CHARGE_THRESHOLD := 0.45
 const SPIN_DURATION := 0.28
@@ -40,7 +43,14 @@ const SPIN_COST := 30.0
 const FLARE_DURATION := 0.24
 const FLARE_ACTIVE_WINDOW := 0.14
 const FLARE_COST := 15
+const FLARE_DISCOUNT_COST := 10
 const FLARE_RADIUS := 48.0
+const EMBER_BOLT_COST := 20
+const EMBER_BOLT_SPEED := 160.0
+const EMBER_BOLT_DAMAGE := 5
+const HEAL_VIAL_AMOUNT := 6
+const MANA_FLASK_AMOUNT := 40
+const PUSH_BLOCK_CONTACT_TIME := 0.20
 
 const PARRY_WINDOW := 0.18
 const BLOCK_COST := 15.0
@@ -73,6 +83,7 @@ const VFX_DUST_PUFF_FRAMES: SpriteFrames = preload("res://resources/animations/V
 const VFX_TORCH_FLAME_FRAMES: SpriteFrames = preload("res://resources/animations/VFX_TORCH_FLAME.tres")
 const VFX_DEATH_POOF_FRAMES: SpriteFrames = preload("res://resources/animations/VFX_DEATH_POOF.tres")
 const VFX_ONESHOT := preload("res://scripts/vfx/vfx_oneshot.gd")
+const PROJECTILE_SCRIPT := preload("res://scripts/combat/projectile.gd")
 
 var state: State = State.IDLE
 var hp: int = 16
@@ -108,6 +119,11 @@ var _current_attack_mp_gain: int = 2
 var _hit_targets_this_attack: Array[Node] = []
 var _hit_targets_this_flare: Array[Node] = []
 var _was_in_hitstop: bool = false
+var _syncing_gamestate: bool = false
+var _death_handled: bool = false
+var _push_target: Node = null
+var _push_dir: Vector2 = Vector2.ZERO
+var _push_timer: float = 0.0
 
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 var _attack_hitbox: Area2D = null
@@ -121,11 +137,16 @@ var _interact_sensor: Area2D = null
 
 
 func _ready() -> void:
+	add_to_group(&"player")
 	collision_layer = 2
 	collision_mask = 1
 
 	_ensure_helper_areas()
-	_sync_from_gamestate()
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_signal(&"stats_changed"):
+		if not gs.is_connected(&"stats_changed", _on_gamestate_stats_changed):
+			gs.connect(&"stats_changed", _on_gamestate_stats_changed)
+	sync_from_gamestate()
 
 	facing_dir = Vector2.LEFT
 	_facing_suffix = &"side"
@@ -134,6 +155,19 @@ func _ready() -> void:
 		_play_anim(&"idle_side")
 
 	_emit_all_hud_signals()
+
+
+func sync_from_gamestate() -> void:
+	if _syncing_gamestate:
+		return
+	_sync_from_gamestate()
+	_emit_all_hud_signals()
+
+
+func _on_gamestate_stats_changed(_hp: int, _max_hp: int, _mp: int, _max_mp: int, _sta: float, _max_sta: float) -> void:
+	if _syncing_gamestate:
+		return
+	sync_from_gamestate()
 
 
 func _physics_process(delta: float) -> void:
@@ -217,17 +251,28 @@ func _update_timers(delta: float) -> void:
 
 
 func _process_idle_move(delta: float) -> void:
+	if Input.is_action_just_pressed(&"use_heal_vial"):
+		use_heal_vial()
+
+	if Input.is_action_just_pressed(&"use_mana_flask"):
+		use_mana_flask()
+
 	if Input.is_action_just_pressed(&"use_herb"):
 		use_antidote_herb()
+
+	if Input.is_action_just_pressed(&"toggle_skill"):
+		_toggle_slot1_skill()
 
 	if Input.is_action_just_pressed(&"interact"):
 		_try_interact()
 
 	if Input.is_action_just_pressed(&"dodge") and stamina >= ROLL_COST:
+		_reset_push_contact()
 		_start_dodge_roll()
 		return
 
 	if Input.is_action_just_pressed(&"attack"):
+		_reset_push_contact()
 		_attack_holding = true
 		_attack_hold_time = 0.0
 		_charge_ready = false
@@ -236,9 +281,11 @@ func _process_idle_move(delta: float) -> void:
 
 	if Input.is_action_just_pressed(&"lantern_flare"):
 		if _start_lantern_flare():
+			_reset_push_contact()
 			return
 
 	if Input.is_action_pressed(&"guard") and _has_item(&"SHD_IRON_BUCKLER"):
+		_reset_push_contact()
 		_start_guard()
 		return
 
@@ -248,6 +295,7 @@ func _process_idle_move(delta: float) -> void:
 		_update_facing(input_vec)
 		velocity = input_vec * MOVE_SPEED
 		move_and_slide()
+		_check_push_block_contact(delta, input_vec)
 		_play_anim(StringName("walk_" + String(_facing_suffix)))
 		_step_sfx_timer -= delta
 		if _step_sfx_timer <= 0.0:
@@ -257,6 +305,7 @@ func _process_idle_move(delta: float) -> void:
 		state = State.IDLE
 		velocity = Vector2.ZERO
 		_step_sfx_timer = 0.0
+		_reset_push_contact()
 		_play_anim(StringName("idle_" + String(_facing_suffix)))
 
 
@@ -385,23 +434,30 @@ func _process_hurt(delta: float) -> void:
 func _process_dead(delta: float) -> void:
 	_state_timer -= delta
 	velocity = Vector2.ZERO
-	if _state_timer <= 0.0:
-		respawn_at_checkpoint()
+	if _state_timer <= 0.0 and not _death_handled:
+		_death_handled = true
+		var gs := get_node_or_null("/root/GameState")
+		if gs != null and "vertical_slice_mode" in gs and bool(gs.vertical_slice_mode):
+			respawn_at_checkpoint()
+		else:
+			player_died.emit()
 
 
 func _start_normal_attack() -> void:
+	var is_longsword := _get_equipped_weapon() == &"WPN_RUNED_LONGSWORD"
+	var bonus_dmg := _get_bonus_sword_damage()
 	state = State.ATTACK
-	_state_timer = ATTACK_DURATION
+	_state_timer = LONGSWORD_ATTACK_DURATION if is_longsword else ATTACK_DURATION
 	_active_hitbox_timer = ATTACK_ACTIVE_WINDOW
-	_current_attack_damage = 2
+	_current_attack_damage = (4 if is_longsword else 2) + bonus_dmg
 	_current_attack_mp_gain = 2
 	_hit_targets_this_attack.clear()
 
 	var card := _cardinal_dir(facing_dir)
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(20.0, 20.0)
+	rect.size = Vector2(26.0, 26.0) if is_longsword else Vector2(20.0, 20.0)
 	_attack_shape.shape = rect
-	_attack_hitbox.position = card * 12.0
+	_attack_hitbox.position = card * (14.0 if is_longsword else 12.0)
 	_attack_hitbox.monitoring = true
 
 	_play_anim(StringName("attack_" + String(_facing_suffix)))
@@ -409,7 +465,7 @@ func _start_normal_attack() -> void:
 
 	var vfx_parent := _get_vfx_parent()
 	if vfx_parent != null:
-		VFX_ONESHOT.spawn(vfx_parent, VFX_SLASH_ARC_FRAMES, global_position + card * 12.0, &"play", card.angle(), false)
+		VFX_ONESHOT.spawn(vfx_parent, VFX_SLASH_ARC_FRAMES, global_position + card * (14.0 if is_longsword else 12.0), &"play", card.angle(), false)
 
 
 func _start_charge_hold() -> void:
@@ -419,6 +475,8 @@ func _start_charge_hold() -> void:
 
 
 func _start_spin_attack() -> void:
+	var is_longsword := _get_equipped_weapon() == &"WPN_RUNED_LONGSWORD"
+	var bonus_dmg := _get_bonus_sword_damage()
 	stamina = maxf(0.0, stamina - SPIN_COST)
 	_stamina_regen_delay = STAMINA_REGEN_DELAY
 	_sync_gamestate_stats()
@@ -427,12 +485,12 @@ func _start_spin_attack() -> void:
 	state = State.SPIN_ATTACK
 	_state_timer = SPIN_DURATION
 	_active_hitbox_timer = SPIN_ACTIVE_WINDOW
-	_current_attack_damage = 3
+	_current_attack_damage = (6 if is_longsword else 3) + bonus_dmg
 	_current_attack_mp_gain = 4
 	_hit_targets_this_attack.clear()
 
 	var circle := CircleShape2D.new()
-	circle.radius = 24.0
+	circle.radius = 26.0 if is_longsword else 24.0
 	_attack_shape.shape = circle
 	_attack_hitbox.position = Vector2.ZERO
 	_attack_hitbox.monitoring = true
@@ -451,12 +509,40 @@ func _start_spin_attack() -> void:
 
 
 func _start_lantern_flare() -> bool:
+	var gs := get_node_or_null("/root/GameState")
+	var active_skill: StringName = StringName(gs.active_slot1_skill) if (gs != null and "active_slot1_skill" in gs) else &"WPN_CRYPT_LANTERN"
+
+	if active_skill == &"REL_EMBER_RING" and _has_item(&"REL_EMBER_RING"):
+		if mp < EMBER_BOLT_COST:
+			return false
+		mp -= EMBER_BOLT_COST
+		_sync_gamestate_stats()
+		mana_changed.emit(mp, max_mp)
+
+		state = State.LANTERN_FLARE
+		_state_timer = FLARE_DURATION
+		_active_hitbox_timer = 0.0
+		_hit_targets_this_flare.clear()
+
+		var dir := facing_dir.normalized() if facing_dir.length_squared() > 0.0001 else Vector2.LEFT
+		var proj := PROJECTILE_SCRIPT.new() as Area2D
+		var parent_node := get_parent()
+		if parent_node != null:
+			parent_node.add_child(proj)
+		else:
+			add_sibling(proj)
+		proj.global_position = global_position + dir * 10.0
+		proj.setup(dir, EMBER_BOLT_SPEED, EMBER_BOLT_DAMAGE, VFX_TORCH_FLAME_FRAMES, &"play", self, true, true, &"fire")
+		_play_sfx(&"SFX_LANTERN_IGNITE")
+		return true
+
 	if not _has_item(&"WPN_CRYPT_LANTERN"):
 		return false
-	if mp < FLARE_COST:
+	var flare_cost := FLARE_DISCOUNT_COST if _has_item(&"REL_EMBER_RING") else FLARE_COST
+	if mp < flare_cost:
 		return false
 
-	mp -= FLARE_COST
+	mp -= flare_cost
 	_sync_gamestate_stats()
 	mana_changed.emit(mp, max_mp)
 
@@ -563,6 +649,8 @@ func apply_guard_break_damage(amount: int, source_pos: Vector2) -> void:
 	if state == State.DEAD:
 		return
 	var dmg := maxi(1, amount / 2)
+	if _has_item(&"ARM_WARDEN_PLATE"):
+		dmg = maxi(1, dmg - 1)
 	hp = maxi(0, hp - dmg)
 	_sync_gamestate_stats()
 	health_changed.emit(hp, max_hp)
@@ -580,21 +668,45 @@ func apply_guard_break_damage(amount: int, source_pos: Vector2) -> void:
 	_play_anim(&"hurt")
 
 
-func take_damage(amount: int, source_pos: Vector2, apply_toxin_flag: bool = false, source_node: Node = null) -> bool:
+func is_shadow_dodging() -> bool:
+	return state == State.DODGE_ROLL and _has_item(&"REL_SHADOW_CLOAK")
+
+
+func take_damage(amount: int, source_pos: Vector2, apply_toxin_flag: bool = false, source_node: Node = null, is_boss_slam: bool = false) -> bool:
 	if state == State.DEAD or invuln_timer > 0.0 or hurt_grace_timer > 0.0:
 		return false
+	if is_shadow_dodging() and _is_trap_source(source_node):
+		return false
+
+	var slam_flag := is_boss_slam or (source_node != null and source_node.get(&"is_boss_slam") != null and bool(source_node.get(&"is_boss_slam")))
 
 	if state == State.GUARD:
 		var is_proj := _is_projectile(source_node)
 		var proj_arg: Area2D = source_node as Area2D if is_proj else null
 		var guard_res := try_parry_or_block(source_pos, proj_arg)
-		if guard_res == &"parry" or guard_res == &"block":
+		if guard_res == &"parry":
+			return false
+		if guard_res == &"block":
+			if slam_flag:
+				var slam_dmg := maxi(1, amount / 2)
+				if _has_item(&"ARM_WARDEN_PLATE"):
+					slam_dmg = maxi(1, slam_dmg - 1)
+				hp = maxi(0, hp - slam_dmg)
+				_sync_gamestate_stats()
+				health_changed.emit(hp, max_hp)
+				_play_sfx(&"SFX_PLAYER_HURT")
+				if hp <= 0:
+					_enter_dead()
+					return true
+				hurt_grace_timer = HURT_GRACE_DURATION
+				return true
 			return false
 		if guard_res == &"guard_break":
 			apply_guard_break_damage(amount, source_pos)
 			return true
 
-	hp = maxi(0, hp - amount)
+	var final_amount := maxi(1, amount - 1) if _has_item(&"ARM_WARDEN_PLATE") else amount
+	hp = maxi(0, hp - final_amount)
 	_sync_gamestate_stats()
 	health_changed.emit(hp, max_hp)
 	_play_sfx(&"SFX_PLAYER_HURT")
@@ -616,7 +728,8 @@ func take_damage(amount: int, source_pos: Vector2, apply_toxin_flag: bool = fals
 	_state_timer = HURT_DURATION
 	hurt_grace_timer = HURT_GRACE_DURATION
 	_set_hurtbox_enabled(false)
-	_knockback_vel = _compute_knockback(source_pos, HURT_DURATION)
+	var no_kb := _has_item(&"ARM_WARDEN_PLATE") and _is_graze_source(source_node)
+	_knockback_vel = Vector2.ZERO if no_kb else _compute_knockback(source_pos, HURT_DURATION)
 	_play_anim(&"hurt")
 	return true
 
@@ -656,6 +769,59 @@ func use_antidote_herb() -> bool:
 	return true
 
 
+func use_heal_vial() -> bool:
+	if hp >= max_hp:
+		return false
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null or not gs.has_method(&"consume_item"):
+		return false
+	if not gs.consume_item(&"CON_HEAL_VIAL", 1):
+		return false
+
+	hp = mini(max_hp, hp + HEAL_VIAL_AMOUNT)
+	_sync_gamestate_stats()
+	health_changed.emit(hp, max_hp)
+
+	var vfx_parent := _get_vfx_parent()
+	if vfx_parent != null:
+		var glow_frames: SpriteFrames = VFX_ONESHOT.get_heal_glow_frames()
+		if glow_frames != null:
+			VFX_ONESHOT.spawn(vfx_parent, glow_frames, global_position, &"play")
+
+	_play_sfx(&"SFX_ITEM_PICKUP")
+	return true
+
+
+func use_mana_flask() -> bool:
+	if mp >= max_mp:
+		return false
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null or not gs.has_method(&"consume_item"):
+		return false
+	if not gs.consume_item(&"CON_MANA_FLASK", 1):
+		return false
+
+	mp = mini(max_mp, mp + MANA_FLASK_AMOUNT)
+	_sync_gamestate_stats()
+	mana_changed.emit(mp, max_mp)
+
+	var vfx_parent := _get_vfx_parent()
+	if vfx_parent != null:
+		var glow_frames: SpriteFrames = VFX_ONESHOT.get_heal_glow_frames()
+		if glow_frames != null:
+			VFX_ONESHOT.spawn(vfx_parent, glow_frames, global_position, &"play")
+
+	_play_sfx(&"SFX_ITEM_PICKUP")
+	return true
+
+
+func _toggle_slot1_skill() -> void:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method(&"toggle_slot1_skill"):
+		gs.toggle_slot1_skill()
+	_play_sfx(&"SFX_UI_SELECT")
+
+
 func respawn_at_checkpoint() -> void:
 	global_position = CHECKPOINT_POS
 	velocity = Vector2.ZERO
@@ -683,6 +849,8 @@ func respawn_at_checkpoint() -> void:
 
 	_disable_combat_areas()
 	_set_hurtbox_enabled(false)
+	_death_handled = false
+	_reset_push_contact()
 
 	state = State.IDLE
 	_play_anim(&"idle_side")
@@ -706,9 +874,11 @@ func _enter_dead() -> void:
 		_sprite.visible = true
 
 	state = State.DEAD
+	_death_handled = false
 	_state_timer = DEATH_RESPAWN_DELAY
 	velocity = Vector2.ZERO
 	_knockback_vel = Vector2.ZERO
+	_reset_push_contact()
 	_play_anim(&"death")
 
 	var vfx_parent := _get_vfx_parent()
@@ -751,7 +921,10 @@ func _resolve_melee_area(area: Area2D) -> void:
 		return
 
 	if target.has_method(&"take_damage"):
-		target.take_damage(_current_attack_damage, global_position, &"physical")
+		var dmg := _current_attack_damage
+		if state == State.SPIN_ATTACK and _get_equipped_weapon() == &"WPN_RUNED_LONGSWORD" and target.is_in_group(&"undead"):
+			dmg += 1
+		target.take_damage(dmg, global_position, &"physical")
 		hitstop_timer = HITSTOP_DURATION
 		_play_sfx(&"SFX_SWORD_HIT")
 
@@ -793,7 +966,7 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 		return
 
 	if _is_projectile(area):
-		if area.get(&"consumed") or area.get(&"reflected"):
+		if area.get(&"consumed") or area.get(&"reflected") or area.get(&"is_player_projectile"):
 			return
 		var guard_res := try_parry_or_block(area.global_position, area)
 		if guard_res == &"parry":
@@ -808,7 +981,8 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 			area.queue_free()
 			return
 		area.set(&"consumed", true)
-		take_damage(int(area.get(&"damage")), area.global_position, false, area)
+		var slam_proj: bool = bool(area.get(&"is_boss_slam")) if area.get(&"is_boss_slam") != null else false
+		take_damage(int(area.get(&"damage")), area.global_position, false, area, slam_proj)
 		area.queue_free()
 		return
 
@@ -816,7 +990,8 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 	if source_parent != null and source_parent != self:
 		var dmg: int = source_parent.get(&"contact_damage") if source_parent.get(&"contact_damage") != null else 2
 		var applies_tox: bool = bool(source_parent.get(&"applies_toxin")) if source_parent.get(&"applies_toxin") != null else false
-		take_damage(dmg, area.global_position, applies_tox, source_parent)
+		var slam: bool = bool(source_parent.get(&"is_boss_slam")) if source_parent.get(&"is_boss_slam") != null else false
+		take_damage(dmg, area.global_position, applies_tox, source_parent, slam)
 
 
 func _try_interact() -> void:
@@ -1030,8 +1205,8 @@ func _sync_from_gamestate() -> void:
 		return
 	if "max_hp" in gs and int(gs.max_hp) > 0:
 		max_hp = int(gs.max_hp)
-	if "hp" in gs and int(gs.hp) > 0:
-		hp = mini(max_hp, int(gs.hp))
+	if "hp" in gs:
+		hp = clampi(int(gs.hp), 0, max_hp)
 	if "max_mp" in gs and int(gs.max_mp) > 0:
 		max_mp = int(gs.max_mp)
 	if "mp" in gs:
@@ -1040,12 +1215,19 @@ func _sync_from_gamestate() -> void:
 		max_stamina = float(gs.max_sta)
 	if "sta" in gs:
 		stamina = clampf(float(gs.sta), 0.0, max_stamina)
+	if "toxin_active" in gs:
+		toxin_active = bool(gs.toxin_active)
+		if not toxin_active:
+			_toxin_ticks_remaining = 0
+	if "poison_immune_timer" in gs:
+		poison_immune_timer = maxf(0.0, float(gs.poison_immune_timer))
 
 
 func _sync_gamestate_stats() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs == null:
 		return
+	_syncing_gamestate = true
 	if "hp" in gs:
 		gs.hp = hp
 	if "max_hp" in gs:
@@ -1062,6 +1244,84 @@ func _sync_gamestate_stats() -> void:
 		gs.toxin_active = toxin_active
 	if "poison_immune_timer" in gs:
 		gs.poison_immune_timer = poison_immune_timer
+	_syncing_gamestate = false
+
+
+func _get_equipped_weapon() -> StringName:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and "equipped" in gs and gs.equipped is Dictionary:
+		var w := StringName(gs.equipped.get("weapon", &""))
+		if w != &"":
+			return w
+	if _has_item(&"WPN_RUNED_LONGSWORD"):
+		return &"WPN_RUNED_LONGSWORD"
+	return &"WPN_RUSTED_BLADE"
+
+
+func _get_bonus_sword_damage() -> int:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and "bonus_sword_damage" in gs:
+		return int(gs.bonus_sword_damage)
+	return 0
+
+
+func _is_graze_source(source_node: Node) -> bool:
+	if source_node == null:
+		return false
+	if source_node.get(&"enemy_id") != null:
+		var eid := StringName(source_node.get(&"enemy_id"))
+		if eid == &"ENM_SKELETON" or eid == &"ENM_SLIME_OOZE":
+			return true
+	var sname := String(source_node.name)
+	return sname.begins_with("ENM_SKELETON") or sname.begins_with("ENM_SLIME_OOZE")
+
+
+func _is_trap_source(source_node: Node) -> bool:
+	if source_node == null:
+		return false
+	if source_node.is_in_group(&"traps"):
+		return true
+	var sname := String(source_node.name)
+	return sname.begins_with("TRP_")
+
+
+func _reset_push_contact() -> void:
+	_push_target = null
+	_push_dir = Vector2.ZERO
+	_push_timer = 0.0
+
+
+func _check_push_block_contact(delta: float, input_vec: Vector2) -> void:
+	var card := _cardinal_dir(input_vec)
+	var hit_block: Node = null
+	for i in range(get_slide_collision_count()):
+		var col := get_slide_collision(i)
+		if col == null:
+			continue
+		var collider := col.get_collider() as Node
+		if collider == null:
+			continue
+		if collider.has_method(&"try_push") or collider.is_in_group(&"push_blocks") or String(collider.name).begins_with("PRP_PUSH_BLOCK"):
+			if col.get_normal().dot(card) < -0.5:
+				hit_block = collider
+				break
+
+	if hit_block == null:
+		_reset_push_contact()
+		return
+
+	if _push_target == hit_block and _push_dir == card:
+		_push_timer += delta
+	else:
+		_push_target = hit_block
+		_push_dir = card
+		_push_timer = delta
+
+	if _push_timer >= PUSH_BLOCK_CONTACT_TIME:
+		_push_timer = 0.0
+		push_block_contact.emit(hit_block, card)
+		if hit_block.has_method(&"try_push"):
+			hit_block.try_push(card)
 
 
 func _emit_all_hud_signals() -> void:

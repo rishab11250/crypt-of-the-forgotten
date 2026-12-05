@@ -392,14 +392,16 @@ def validate(project_root: Path, legacy_m5: bool = False) -> tuple[list[str], li
         main_scene = unquote_godot_str(app_sec.get("run/main_scene", ""))
         bus_layout = unquote_godot_str(audio_sec.get("buses/default_bus_layout", ""))
         proj_ok = True
-        expected_main = (
-            "res://scenes/boot_check.tscn"
-            if legacy_m5
-            else "res://scenes/vertical_slice/R09_SunkenCistern.tscn"
-        )
-        if main_scene != expected_main:
+        if legacy_m5:
+            expected_mains = ("res://scenes/boot_check.tscn",)
+        else:
+            expected_mains = (
+                "res://scenes/vertical_slice/R09_SunkenCistern.tscn",
+                "res://scenes/ui/TitleScreen.tscn",
+            )
+        if main_scene not in expected_mains:
             errors.append(
-                f"project.godot [application] run/main_scene={main_scene!r} (expected {expected_main!r})"
+                f"project.godot [application] run/main_scene={main_scene!r} (expected one of {expected_mains!r})"
             )
             proj_ok = False
         if bus_layout != "res://resources/audio/default_bus_layout.tres":
@@ -445,7 +447,7 @@ def validate(project_root: Path, legacy_m5: bool = False) -> tuple[list[str], li
                 passes.append("project.godot preserves boot_check.tscn and wires default_bus_layout.tres")
             else:
                 passes.append(
-                    "project.godot validated (R09_SunkenCistern.tscn main_scene, GameState/AudioManager autoloads, 8 physics layers, 12 input actions, default_bus_layout.tres)"
+                    f"project.godot validated ({Path(main_scene).name} main_scene, GameState/AudioManager autoloads, 8 physics layers, 12 input actions, default_bus_layout.tres)"
                 )
 
     # 3. UI_FONT_BITMAP.png.import importer="texture"

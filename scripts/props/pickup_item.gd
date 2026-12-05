@@ -3,6 +3,7 @@ extends Area2D
 
 @export var item_id: StringName = &"CON_GOLD_COIN"
 @export var amount: int = 1
+@export var flag_name: StringName = &""
 
 var _sprite: Sprite2D = null
 var _collision: CollisionShape2D = null
@@ -27,9 +28,11 @@ func _ready() -> void:
 		body_entered.connect(_on_body_entered)
 
 
-func setup(p_item_id: StringName, p_amount: int = 1) -> void:
+func setup(p_item_id: StringName, p_amount: int = 1, p_flag_name: StringName = &"") -> void:
 	item_id = p_item_id
 	amount = p_amount
+	if p_flag_name != &"":
+		flag_name = p_flag_name
 	_ensure_nodes()
 	_refresh_visual()
 
@@ -81,6 +84,10 @@ func _collect() -> void:
 				gs.add_gold(amount)
 			else:
 				gs.grant_item(item_id, amount)
+			if flag_name != &"" and gs.has_method(&"set_flag"):
+				gs.set_flag(flag_name, true)
+			if item_id == &"KEY_SILVER_RELIQUARY" and gs.has_method(&"set_flag"):
+				gs.set_flag(&"R12_silver_key_collected", true)
 		var audio := get_node_or_null("/root/AudioManager")
 		if audio != null and audio.has_method(&"play_sfx"):
 			audio.play_sfx(&"SFX_ITEM_PICKUP")

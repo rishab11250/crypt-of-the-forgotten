@@ -2,10 +2,10 @@
 
 **Reviewer:** Independent QA / Critic  
 **Workspace:** `D:\Rishab\CRYPT OF THE FORGOTTEN`  
-**Audit Authority:** `ORIGINAL_REQUEST.md` & `SPEC.md` (Pre-Production M0–M4, M5 Vertical Slice Design, & M6 Vertical Slice Gameplay Implementation)  
-**Last Updated:** 2026-12-04
+**Audit Authority:** `ORIGINAL_REQUEST.md` & `SPEC.md` (Pre-Production M0–M4, M5 Vertical Slice Design, M6 Vertical Slice Gameplay Implementation, & M7 Full 20-Room Dungeon Production)  
+**Last Updated:** 2026-12-05
 
-> **Owner Plain-English Summary:** Independent QA verifies that every milestone's real files, measured numbers, game rules, and IDs match the project plan without shortcuts, guesswork, or contradictions. All completed pre-production gates (**Pre-M0**, **M0**, **M1**, **M2**, **M3**, and **M4**), **Milestone 5 (`Gate M5` — Vertical Slice Design for `R09` *Sunken Cistern*)**, and **Milestone 6 (`Gate M6` — Vertical Slice Gameplay Implementation for `R09` *Sunken Cistern*)** **PASS** with zero blocking defects.
+> **Owner Plain-English Summary:** Independent QA verifies that every milestone's real files, measured numbers, game rules, and IDs match the project plan without shortcuts, guesswork, or contradictions. All pre-production gates (**Pre-M0** through **M4**), **Milestone 5 (`Gate M5`)**, **Milestone 6 (`Gate M6`)**, and **Milestone 7 (`Gate M7` — Full 20-Room Dungeon Production from Title Screen to King Malakor Victory Appraisal)** **PASS** with zero blocking defects. Every room (`R01`–`R20`), puzzle, enemy, relic, boss phase, save/load checkpoint, audio track, and Windows x64 release/debug export runs cleanly with zero errors, zero warnings, and zero leaks.
 
 ---
 
@@ -21,6 +21,7 @@
 | **Gate M4** | Production Assets, Audio Design, Contact Sheet, Manifest & Godot Import Validation | **PASS** | 0 |
 | **Gate M5** | Vertical Slice Design (`R09` *Sunken Cistern*), M4 Cleanups, `.tres`/`.tscn` Wiring & Preview | **PASS** | 0 |
 | **Gate M6** | Vertical Slice Gameplay Implementation (`R09` *Sunken Cistern*), GDScript Systems, Tests & Windows Exports | **PASS** | 0 |
+| **Gate M7** | Full 20-Room Dungeon Production (`R01`–`R20`), Boss, Full UI/Audio/Save Flows, Tests & Windows Exports | **PASS** | 0 |
 
 ---
 
@@ -251,3 +252,47 @@
    - **`tests/run_m6_tests.gd` (`141`, `208-209`, `522-650`, `733-764`, `820-860`):** Uses canonical `&"KEY_IRON_CRYPT"`, waits 6 process frames for room audio startup, and verifies `125` real physics/scene assertions including `DODGE_ROLL`, `CHARGE_HOLD`->`SPIN_ATTACK` (`< 30 STA` slash fallback), `GUARD` block, `GUARD_BREAK` (`#EB4B56` flash), `5B6` rear melee regression during frontal `_block_cooldown`, `GuardArc` live `TRP_DART_WALL_W` parry, `DOR_WOOD_OPEN_E`, `DEAD` respawn, `KEY_ESCAPE` pause, and `KEY_R` restart.
 4. **Scope & Prohibited Technology Check:**
    - Strictly scoped to `R09` (*Sunken Cistern*) vertical slice (`17` scripts under `scripts/` + `tests/run_m6_tests.gd`), pure GDScript, 2D only, `gl_compatibility`, zero prohibited technologies.
+
+---
+
+## Gate M7 — Full 20-Room Dungeon Production (`R01`–`R20`)
+
+**Verdict:** **PASS**
+
+### Verification Checklist & Direct Evidence
+1. **Deliverable Inventory & Exact Disk Counts (`SPEC.md` §1–§5):**
+   - `project.godot` (`1–157`): Sets `run/main_scene="res://scenes/ui/TitleScreen.tscn"`, preserves `GameState` and `AudioManager` autoloads, `320×240` viewport (`1280×960` integer `4×`), `gl_compatibility`, `Nearest` filter, `default_bus_layout.tres`, 8 physics layers (`world_solid`..`interactable`), and all 16 `[input]` actions (12 M6 + 4 additive M7: `inventory`, `use_heal_vial`, `use_mana_flask`, `toggle_skill`).
+   - `resources/tilesets/*.tres` (`3` files): `TS_CRYPT_STONE.tres`, `TS_FLOODED_RELIQUARY.tres` (preserved), and `TS_SANCTUM_MARBLE.tres` (`16×16`, 256 cells, exact `physics_layer_0` solid/non-solid parity).
+   - `resources/animations/*.tres` (`21` files): All `10` M5 `SpriteFrames` preserved plus all `11` M7 `SpriteFrames` (`ENM_SKELETON`, `ENM_GARGOYLE`, `ENM_WRAITH`, `ENM_WARDEN_KNIGHT`, `BOSS_FORGOTTEN_KING`, `PRP_BRAZIER`, `PRP_SHRINE_HEAL`, `TRP_FLOOR_SPIKES`, `TRP_POISON_VENT`, `VFX_DARK_BOLT`, `VFX_HEAL_GLOW`).
+   - `scripts/data/dungeon_data.gd`: Export-safe GDScript mirror with 100% parity against `design/levels/dungeon_data.json` (`20` rooms `R01`–`R20`, grids, `19` bidirectional connections, `3` puzzles, `4` door lock flags, `6` lore tablets, and `18` canonical items).
+   - `scripts/**/*.gd` (`43` files): Complete coverage across autoloads (`game_state.gd`, `audio_manager.gd`), `room_audio_controller.gd`, `projectile.gd`, `dungeon_data.gd`, `player_hero.gd`, `7` enemy/boss scripts (`enemy_slime_ooze.gd`, `enemy_bone_archer.gd`, `enemy_skeleton.gd`, `enemy_gargoyle.gd`, `enemy_wraith.gd`, `enemy_warden_knight.gd`, `boss_forgotten_king.gd`), `16` props/doors, `3` rooms (`room_builder.gd`, `dungeon_controller.gd`, `r09_sunken_cistern.gd`), `3` traps, `7` UI controllers (`title_screen.gd`, `hud_controller.gd`, `pause_menu.gd`, `lore_popup.gd`, `shrine_menu.gd`, `game_over_overlay.gd`, `victory_screen.gd`), and `vfx_oneshot.gd`.
+   - `scenes/**/*.tscn` (`5` files): `TitleScreen.tscn`, `DungeonGame.tscn`, `VictoryScreen.tscn`, plus preserved `R09_SunkenCistern.tscn` and `boot_check.tscn`.
+   - `tools/` & `tests/`: `tools/validate_m7.py`, `tests/run_m7_tests.gd`, `tests/run_m7_challenger_probes.gd`, and preserved `tests/run_m6_tests.gd`.
+2. **Automated Structural, Level, Asset & Regression Validators:**
+   - `py tools/validate_m7.py` -> exit `0` (`11/11` check groups passed, `0` errors; confirms `project.godot`, `3` TileSets, `21` `SpriteFrames` vs `art_spec.json`, `dungeon_data.gd` 100% parity with `dungeon_data.json`, `43` scripts, no colliding autoload `class_name` declarations, `4` core scenes, `26` audio assets preloaded in `AudioManager` with `.import` sidecars, all `71` `ExtResource` `res://` paths across `30` `.tres`/`.tscn` files, zero prohibited tech, and clean `README.md`).
+   - `py tools/validate_levels.py --input design/levels/dungeon_data.json` -> exit `0` (`20/20` rooms `R01`–`R20`, canonical IDs, item-gated BFS passed).
+   - `py tools/validate_assets.py` -> exit `0` (`92` production assets validated, `4` concept assets excluded, zero broken assets).
+   - `py tools/validate_vertical_slice.py` -> exit `0` (`13/13` check groups passed).
+   - `pwsh -NoProfile -File tools/godot_validate.ps1` -> exit `0` (`92` `.import` sidecars verified, `0` Godot errors).
+3. **Headless Godot `4.7.2.stable` Runtime Tests & Empirical Challenger Probes:**
+   - `Godot_v4.7.2-stable_win64_console.exe --headless --path "D:\Rishab\CRYPT OF THE FORGOTTEN" --quit` -> exit `0` (`0` errors, `0` warnings, `0` leaks).
+   - `Godot_v4.7.2-stable_win64_console.exe --headless --path "D:\Rishab\CRYPT OF THE FORGOTTEN" --script res://tests/run_m6_tests.gd` -> exit `0` (`125/125` assertions across `8/8` groups, `0` errors/warnings/leaks).
+   - `Godot_v4.7.2-stable_win64_console.exe --headless --path "D:\Rishab\CRYPT OF THE FORGOTTEN" --script res://tests/run_m7_tests.gd` -> exit `0` (`213/213` assertions across `6/6` groups, `0` errors/warnings/leaks).
+   - `Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/run_m7_challenger_probes.gd` -> exit `0` (`72/72` challenger probes passed, `0` failed, `0` errors/warnings/leaks).
+4. **Windows x64 Exports & Live Binary Smoke Test (`SPEC.md` §6.4):**
+   - `exports\CryptOfTheForgotten_debug.console.exe --quit-after 3` -> exit `0` (`OpenGL API 3.3.0 NVIDIA 610.62 - Compatibility`, clean 3s exit, `0` errors/warnings/leaks).
+   - Exact `exports/` artifacts verified on disk (`05-12-2026`):
+     - `CryptOfTheForgotten_release.exe`: `109,268,480` bytes (`05-12-2026 14:39:35`)
+     - `CryptOfTheForgotten_release.pck`: `2,719,280` bytes (`05-12-2026 14:39:36`)
+     - `CryptOfTheForgotten_debug.exe`: `103,176,704` bytes (`05-12-2026 14:40:04`)
+     - `CryptOfTheForgotten_debug.console.exe`: `188,928` bytes (`05-12-2026 14:40:05`)
+     - `CryptOfTheForgotten_debug.pck`: `2,719,280` bytes (`05-12-2026 14:40:05`)
+     - `.gdignore`: `0` bytes (`01-12-2026 17:35:02`)
+5. **Cross-Module Coherence, Challenger Probes & Gate 2 Review Audit (Verified Against Code on Disk):**
+   - **Puzzle Gates, Key Recovery & Boss Death Reset (`door_locked.gd:109-123,182-194`, `room_builder.gd`, `dungeon_controller.gd:269-270`, `run_m7_challenger_probes.gd:110-200`):** `DoorLocked._ready()` applies `_apply_state_immediate()` so pre-solved `DOR_PUZZLE_GATE`s and unlocked key doors disable `CollisionShape2D` and enable `TransitionTrigger.monitoring` from both sides (`R04<->R05`, `R05<->R07`, `R18<->R20`); `R12` re-spawns `KEY_SILVER_RELIQUARY` if `R12_warden_defeated` is true while `R12_silver_key_collected` is false; `R20` death hides `UI_BOSS_BAR` (`hide_boss_bar()`), keeps `R18` `DOR_BOSS_GATE` passable, and cleanly resets `BOSS_FORGOTTEN_KING` to `60 HP` Phase 1 without leftover Phase-2 skeletons.
+   - **Combat Mitigation, Piercing Ember Bolt & Cloak Immunity (`player_hero.gd:511-561,600-745`, `projectile.gd:50-200`, `boss_forgotten_king.gd:740-746`, `run_m7_challenger_probes.gd:228-486`):** Frontal active `SHD_IRON_BUCKLER` blocks halve `BOSS_FORGOTTEN_KING` Leaping Crown Slam (`4 -> 2 HP`, `15 STA`, no guard break), stacking with `ARM_WARDEN_PLATE` (`2 -> 1 HP`), while rear slams (`dot < 0`) are never halved (`4` or `4 - 1 = 3 HP`) and normal cleaves block for `0 HP`; `REL_SHADOW_CLOAK` prevents damage and poison across the full `DODGE_ROLL` against `TRP_FLOOR_SPIKES` and `TRP_POISON_VENT`; piercing `REL_EMBER_RING` Ember Bolt (`20 MP`) deduplicates `_hit_targets` across multiple enemies and ignites `PRP_BRAZIER`s in the same cast.
+   - **Wraith Teleport Bounds, Wrong-Order Resets, Save Roundtrip, Rank & Audio (`enemy_wraith.gd:74-90,270-305`, `dungeon_controller.gd:543-610`, `game_state.gd:287-452`, `audio_manager.gd:112-261`, `title_screen.gd:106-110`, `victory_screen.gd:100-104`, `run_m7_challenger_probes.gd:489-720`):** `ENM_WRAITH` selects strictly walkable `.` tiles (`200` stress picks + live teleport); `R10` braziers and `R16` 3-seal levers cleanly reset on wrong order and stay locked until solved; `user://savegame.json` preserves tempered HP (`18/18`), shards (`2 held + 3 tempered = 5`), puzzle flags, and Appraisal Rank `S`/`A`/`B` thresholds across `VictoryScreen.tscn`; `AudioManager` handles `24` rapid floor/boss switches and returns cleanly to `BGM_TITLE` with `0` ObjectDB leaks; `TitleScreen.gd` and `VictoryScreen.gd` invoke `set_input_as_handled()` prior to scene changes.
+6. **Preservation & Prohibited Technology Check:**
+   - `git diff README.md` is empty (`README.md` preserved untouched).
+   - `git status --short -- scenes/vertical_slice/R09_SunkenCistern.tscn tests/run_m6_tests.gd README.md assets/ design/` is empty (all M0–M6 preserved assets, `design/*`, `R09_SunkenCistern.tscn`, and `tests/run_m6_tests.gd` remain untouched).
+   - Pure Godot `4.7.2.stable` GDScript, 2D only, `gl_compatibility`, zero prohibited technologies (no JS/TS/React/Electron/C#/addons/3D nodes/network/databases).
